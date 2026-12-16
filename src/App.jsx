@@ -370,6 +370,7 @@ export default function App() {
   const submitFanart = async event => {
     event.preventDefault();
     setFanartStatus("");
+    const form = event.currentTarget;
     if (!fanartFile) {
       setFanartStatus("Selecione uma imagem.");
       return;
@@ -386,7 +387,7 @@ export default function App() {
       setFanartStatus("Fan art enviada! Ela aparecerá após sua aprovação.");
       setFanartCaption("");
       setFanartFile(null);
-      event.currentTarget.reset();
+      form.reset();
     } catch (error) {
       setFanartStatus(error.message);
     } finally {
