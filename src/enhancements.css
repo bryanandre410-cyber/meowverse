@@ -721,11 +721,6 @@
   border-radius: 8px;
 }
 
-.cursor-glow {
-  border-color: #f052d9a8;
-  box-shadow: 0 0 22px #8b35ff80;
-}
-
 :focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 3px;
@@ -992,6 +987,20 @@ button:active:not(:disabled),
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+body {
+  cursor: auto;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+input,
+textarea {
+  cursor: text;
 }
 
 .community-grid {

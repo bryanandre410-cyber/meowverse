@@ -176,7 +176,6 @@ export default function App() {
   const [donationMessage, setDonationMessage] = useState("");
   const currentView = new URLSearchParams(window.location.search).get("view") || "inicio";
   const [loading, setLoading] = useState(true);
-  const [cursorPosition, setCursorPosition] = useState({ x: -100, y: -100 });
   const [communityName, setCommunityName] = useState("");
   const [communityMessage, setCommunityMessage] = useState("");
   const [communityStatus, setCommunityStatus] = useState("");
@@ -233,13 +232,6 @@ export default function App() {
     // Hide the initial splash screen after its short entrance animation.
     const timer = window.setTimeout(() => setLoading(false), 750);
     return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    // Track the pointer for the decorative cursor glow and remove the listener on cleanup.
-    const moveCursor = event => setCursorPosition({ x: event.clientX, y: event.clientY });
-    window.addEventListener("pointermove", moveCursor);
-    return () => window.removeEventListener("pointermove", moveCursor);
   }, []);
 
   useEffect(() => {
@@ -534,8 +526,6 @@ export default function App() {
       <div className="particles" aria-hidden="true">
         {Array.from({ length: 16 }, (_, index) => <i key={index} style={{ "--i": index }} />)}
       </div>
-      <div className="cursor-glow" style={{ transform: `translate(${cursorPosition.x}px, ${cursorPosition.y}px)` }} aria-hidden="true" />
-
       {/* Navigation and background effects are shared by every page. */}
       <header className="site-header">
         <a className="brand" href="?view=inicio" onClick={closeMenu}>
