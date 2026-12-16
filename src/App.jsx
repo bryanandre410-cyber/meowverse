@@ -1,0 +1,949 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Menu, X, Sparkles, ArrowUpRight, Heart, Download, Trash2,
+  Play, Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2
+} from "lucide-react";
+
+const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
+const PAYMENT_URL = "";
+const donationPresets = [10, 25, 50, 100];
+const characterCards = [
+  { name: "Personagem 01", source: "Anime a identificar", role: "Cosplay em destaque", accent: "pink" },
+  { name: "Personagem 02", source: "Anime a identificar", role: "Nova caracterização", accent: "teal" },
+  { name: "Personagem 03", source: "Anime a identificar", role: "Em breve", accent: "purple" }
+];
+const videoCards = [
+  {
+    title: "Cosplay 01",
+    label: "VÍDEO 01",
+    duration: "00:15",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7712642826835594516?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 02",
+    label: "VÍDEO 02",
+    duration: "00:22",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7711195479815638293?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 03",
+    label: "VÍDEO 03",
+    duration: "00:18",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7718201377167576340?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 04",
+    label: "VÍDEO 04",
+    duration: "00:15",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7718201823252827444?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 05",
+    label: "VÍDEO 05",
+    duration: "00:15",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7717463235368144149?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 06",
+    label: "VÍDEO 06",
+    duration: "00:15",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7704897125229858068?is_from_webapp=1&sender_device=pc"
+  }
+];
+
+// Substitua os caminhos abaixo por imagens que você tenha autorização para usar.
+const gallery = [
+  { id: 1, title: "Cosplay 01", category: "Cosplays", image: "/images/cosplay-01.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 2, title: "Cosplay 02", category: "Cosplays", image: "/images/cosplay-02.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 3, title: "Personagem 01", category: "Personagens", image: "/images/character-01.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 4, title: "Cosplay 03", category: "Cosplays", image: "/images/cosplay-03.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 5, title: "Bastidores", category: "Momentos", image: "/images/moment-01.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 6, title: "Personagem 02", category: "Personagens", image: "/images/character-02.jpg", note: "Adicione uma foto autorizada aqui." }
+];
+
+const filters = ["Todos", "Cosplays", "Personagens", "Momentos"];
+const journalPosts = [
+  { date: "15 DEZ 2026", type: "COSPLAY", title: "Um novo personagem entra no universo", text: "Um espaço para acompanhar referências, preparação e detalhes de novas caracterizações.", detail: "O arquivo de personagens reúne os cosplays publicados e as referências confirmadas. Quando houver novas informações e imagens autorizadas, elas serão adicionadas aqui.", cover: "cover-pink" },
+  { date: "08 DEZ 2026", type: "BASTIDORES", title: "Da ideia ao figurino", text: "Uma visão geral das etapas de preparação de um cosplay.", detail: "Pesquisa visual, escolha de materiais, ajustes, maquiagem e fotografia fazem parte do processo de trazer uma caracterização à vida.", cover: "cover-purple" },
+  { date: "01 DEZ 2026", type: "COMUNIDADE", title: "A comunidade ganha seu próprio espaço", text: "Mensagens, fan arts moderadas e participação dos visitantes.", detail: "A comunidade permite trocar mensagens e enviar fan arts. Todo desenho enviado fica privado até ser revisado e aprovado pela administração.", cover: "cover-teal" }
+];
+const pollOptions = ["Cosplay 01", "Cosplay 02", "Cosplay 03"];
+const journalCategories = ["Todas", "COSPLAY", "BASTIDORES", "COMUNIDADE"];
+const quizQuestion = {
+  prompt: "Qual elemento é essencial para uma fan art aparecer no mural?",
+  options: ["Receber aprovação da Meow", "Ter muitos votos", "Ser publicada no TikTok"],
+  answer: "Receber aprovação da Meow"
+};
+const wallpaperColors = [
+  { name: "Nebula Rosa", colors: ["#140b24", "#f052d9", "#8b35ff"] },
+  { name: "Portal Ciano", colors: ["#07131d", "#39d5ff", "#8b35ff"] },
+  { name: "Galáxia Violeta", colors: ["#100817", "#8b35ff", "#f052d9"] }
+];
+const makeWallpaper = colors => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="g"><stop stop-color="${colors[1]}" stop-opacity=".85"/><stop offset="1" stop-color="${colors[0]}"/></radialGradient><linearGradient id="l"><stop stop-color="${colors[1]}" stop-opacity=".2"/><stop offset="1" stop-color="${colors[2]}" stop-opacity=".65"/></linearGradient></defs><rect width="1200" height="800" fill="${colors[0]}"/><circle cx="600" cy="400" r="430" fill="url(#g)"/><circle cx="600" cy="400" r="315" fill="none" stroke="url(#l)" stroke-width="2"/><circle cx="600" cy="400" r="235" fill="none" stroke="${colors[2]}" stroke-opacity=".45" stroke-dasharray="3 14"/><path d="M600 265l34 100 101 35-101 34-34 101-34-101-101-34 101-35z" fill="${colors[1]}" fill-opacity=".72"/><text x="600" y="690" fill="#fff" fill-opacity=".72" font-family="sans-serif" font-size="26" text-anchor="middle" letter-spacing="10">MEOW UNIVERSE</text></svg>`)}`;
+const getFeedbackClass = message => {
+  if (!message) return "submit-feedback";
+  return /enviad|registrad|excluíd|aprovad|publicad|correto/i.test(message)
+    ? "submit-feedback feedback-success"
+    : "submit-feedback feedback-error";
+};
+
+function Feedback({ message }) {
+  return (
+    <p key={message || "empty"} className={getFeedbackClass(message)} role="status">
+      {message && <>
+        {/enviad|registrad|excluíd|aprovad|publicad|correto/i.test(message) && <CheckCircle2 size={15} />}
+        {message}
+      </>}
+    </p>
+  );
+}
+const api = async (path, options = {}) => {
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({ error: "Erro inesperado." }));
+    throw new Error(body.error || "Erro inesperado.");
+  }
+  return response.status === 204 ? null : response.json();
+};
+
+function PhotoCard({ item, onOpen }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <button className="photo-card" onClick={() => onOpen(item)} aria-label={`Abrir ${item.title}`}>
+      {!failed ? (
+        <img src={item.image} alt={item.title} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : (
+        <div className="photo-placeholder">
+          <ImageIcon size={27} />
+          <span>Imagem pendente</span>
+          <small>{item.image}</small>
+        </div>
+      )}
+      <span className="photo-overlay"><span>{item.title}</span><ArrowUpRight size={18} /></span>
+    </button>
+  );
+}
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState("Todos");
+  const [selected, setSelected] = useState(null);
+  const [donationAmount, setDonationAmount] = useState("");
+  const [donationMessage, setDonationMessage] = useState("");
+  const currentView = new URLSearchParams(window.location.search).get("view") || "inicio";
+  const [loading, setLoading] = useState(true);
+  const [cursorPosition, setCursorPosition] = useState({ x: -100, y: -100 });
+  const [communityName, setCommunityName] = useState("");
+  const [communityMessage, setCommunityMessage] = useState("");
+  const [communityStatus, setCommunityStatus] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [fanarts, setFanarts] = useState([]);
+  const [fanartName, setFanartName] = useState("");
+  const [fanartCaption, setFanartCaption] = useState("");
+  const [fanartFile, setFanartFile] = useState(null);
+  const [fanartStatus, setFanartStatus] = useState("");
+  const [sendingFanart, setSendingFanart] = useState(false);
+  const [adminUsername, setAdminUsername] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminToken, setAdminToken] = useState(() => localStorage.getItem("meow-admin-token") || "");
+  const [adminFanarts, setAdminFanarts] = useState([]);
+  const [adminMessages, setAdminMessages] = useState([]);
+  const [adminStatus, setAdminStatus] = useState("");
+  const [pollVotes, setPollVotes] = useState({ "Cosplay 01": 0, "Cosplay 02": 0, "Cosplay 03": 0 });
+  const [selectedPoll, setSelectedPoll] = useState("");
+  const [pollStatus, setPollStatus] = useState("");
+  const [sendingVote, setSendingVote] = useState(false);
+  const [hasVoted, setHasVoted] = useState(() => localStorage.getItem("meow-poll-voted") === "true");
+  const [voterId] = useState(() => {
+    const savedId = localStorage.getItem("meow-poll-voter");
+    if (savedId) return savedId;
+    const id = crypto.randomUUID();
+    localStorage.setItem("meow-poll-voter", id);
+    return id;
+  });
+  const [communityStats, setCommunityStats] = useState({ participants: 0, messages: 0, fanarts: 0, ranking: [] });
+  const [journalCategory, setJournalCategory] = useState("Todas");
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("meow-gallery-favorites") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [quizChoice, setQuizChoice] = useState("");
+  const [quizResult, setQuizResult] = useState("");
+
+  const visibleGallery = useMemo(
+    () => filter === "Todos" ? gallery : gallery.filter(item => item.category === filter),
+    [filter]
+  );
+
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoading(false), 750);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const moveCursor = event => setCursorPosition({ x: event.clientX, y: event.clientY });
+    window.addEventListener("pointermove", moveCursor);
+    return () => window.removeEventListener("pointermove", moveCursor);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadCommunity = async () => {
+      try {
+        const [nextMessages, nextFanarts, nextStats, nextVotes] = await Promise.all([
+          api("/api/messages"),
+          api("/api/fanarts"),
+          api("/api/community/stats"),
+          api("/api/poll")
+        ]);
+        if (active) {
+          setMessages(nextMessages);
+          setFanarts(nextFanarts);
+          setCommunityStats(nextStats);
+          setPollVotes(nextVotes);
+        }
+      } catch (error) {
+        if (active) setCommunityStatus(error.message);
+      }
+    };
+
+    loadCommunity();
+    const interval = window.setInterval(loadCommunity, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!adminToken || currentView !== "admin") return;
+    const headers = { Authorization: `Bearer ${adminToken}` };
+    Promise.all([
+      api("/api/admin/fanarts", { headers }),
+      api("/api/admin/messages", { headers })
+    ]).then(([nextFanarts, nextMessages]) => {
+      setAdminFanarts(nextFanarts);
+      setAdminMessages(nextMessages);
+    }).catch(error => {
+      setAdminStatus(error.message);
+      setAdminToken("");
+      localStorage.removeItem("meow-admin-token");
+    });
+  }, [adminToken, currentView]);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    elements.forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [currentView, filter]);
+
+  useEffect(() => {
+    if (!selected && !selectedPost) return undefined;
+    const handleKeyDown = event => {
+      if (event.key === "Escape") {
+        setSelected(null);
+        setSelectedPost(null);
+      }
+      if (!selected) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const index = visibleGallery.findIndex(item => item.id === selected.id);
+      const nextIndex = (index + direction + visibleGallery.length) % visibleGallery.length;
+      setSelected(visibleGallery[nextIndex]);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selected, selectedPost, visibleGallery]);
+
+  const handleDonation = event => {
+    event.preventDefault();
+    const amount = Number(donationAmount.replace(",", "."));
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setDonationMessage("Digite um valor válido maior que zero.");
+      return;
+    }
+
+    if (!PAYMENT_URL) {
+      setDonationMessage(`Sua doação de ${formatCurrency(amount)} está pronta. Configure o link de pagamento para finalizar o envio.`);
+      return;
+    }
+
+    const separator = PAYMENT_URL.includes("?") ? "&" : "?";
+    window.location.href = `${PAYMENT_URL}${separator}amount=${amount.toFixed(2)}`;
+  };
+
+  const formatCurrency = value => new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }).format(value);
+
+  const submitCommunityMessage = async event => {
+    event.preventDefault();
+    setCommunityStatus("");
+    setSendingMessage(true);
+    try {
+      const message = await api("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author: communityName, text: communityMessage })
+      });
+      setMessages(previous => [message, ...previous].slice(0, 50));
+      setCommunityMessage("");
+    } catch (error) {
+      setCommunityStatus(error.message);
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
+  const submitFanart = async event => {
+    event.preventDefault();
+    setFanartStatus("");
+    if (!fanartFile) {
+      setFanartStatus("Selecione uma imagem.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("author", fanartName);
+    formData.append("caption", fanartCaption);
+    formData.append("image", fanartFile);
+
+    setSendingFanart(true);
+    try {
+      await api("/api/fanarts", { method: "POST", body: formData });
+      setFanartStatus("Fan art enviada! Ela aparecerá após sua aprovação.");
+      setFanartCaption("");
+      setFanartFile(null);
+      event.currentTarget.reset();
+    } catch (error) {
+      setFanartStatus(error.message);
+    } finally {
+      setSendingFanart(false);
+    }
+  };
+
+  const loginAdmin = async event => {
+    event.preventDefault();
+    setAdminStatus("");
+    try {
+      const result = await api("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: adminUsername, password: adminPassword })
+      });
+      setAdminToken(result.token);
+      localStorage.setItem("meow-admin-token", result.token);
+      setAdminPassword("");
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
+  const moderateFanart = async (id, status) => {
+    try {
+      await api(`/api/admin/fanarts/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ status })
+      });
+      setAdminFanarts(previous => status === "approved"
+        ? previous.map(item => item.id === id ? { ...item, status } : item)
+        : previous.filter(item => item.id !== id));
+      setFanarts(await api("/api/fanarts"));
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
+  const deleteFanart = async fanart => {
+    if (!window.confirm(`Excluir permanentemente a fan art enviada por ${fanart.author}?`)) return;
+    try {
+      await api(`/api/admin/fanarts/${fanart.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      setAdminFanarts(previous => previous.filter(item => item.id !== fanart.id));
+      setFanarts(await api("/api/fanarts"));
+      setAdminStatus("Fan art excluída.");
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
+  const deleteCommunityMessage = async message => {
+    if (!window.confirm(`Excluir a mensagem de ${message.author}?`)) return;
+    try {
+      await api(`/api/admin/messages/${message.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      setAdminMessages(previous => previous.filter(item => item.id !== message.id));
+      setMessages(previous => previous.filter(item => item.id !== message.id));
+      setAdminStatus("Comentário excluído.");
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
+  const submitVote = async event => {
+    event.preventDefault();
+    if (!selectedPoll || hasVoted) return;
+    setPollStatus("");
+    setSendingVote(true);
+    try {
+      await api("/api/poll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ choice: selectedPoll, voterId })
+      });
+      setPollStatus("Voto registrado!");
+      setHasVoted(true);
+      localStorage.setItem("meow-poll-voted", "true");
+      setPollVotes(await api("/api/poll"));
+    } catch (error) {
+      setPollStatus(error.message);
+      if (error.message.includes("já participou")) {
+        setHasVoted(true);
+        localStorage.setItem("meow-poll-voted", "true");
+      }
+    } finally {
+      setSendingVote(false);
+    }
+  };
+
+  const toggleFavorite = id => {
+    setFavoriteIds(previous => {
+      const next = previous.includes(id) ? previous.filter(favoriteId => favoriteId !== id) : [...previous, id];
+      localStorage.setItem("meow-gallery-favorites", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const submitQuiz = event => {
+    event.preventDefault();
+    setQuizResult(quizChoice === quizQuestion.answer ? "Correto! Fan arts aparecem somente depois da aprovação." : "Ainda não. Tente novamente!");
+  };
+
+  const visibleJournalPosts = journalCategory === "Todas"
+    ? journalPosts
+    : journalPosts.filter(post => post.type === journalCategory);
+  const pendingAdminFanarts = adminFanarts.filter(item => item.status === "pending").length;
+
+  const selectedIndex = selected ? visibleGallery.findIndex(item => item.id === selected.id) : -1;
+  const moveLightbox = direction => {
+    if (!visibleGallery.length) return;
+    const nextIndex = (selectedIndex + direction + visibleGallery.length) % visibleGallery.length;
+    setSelected(visibleGallery[nextIndex]);
+  };
+
+  return (
+    <>
+      {loading && (
+        <div className="loading-screen" role="status" aria-label="Carregando MEOW.UNIVERSE">
+          <span className="loading-mark">✦</span>
+          <strong>MEOW.UNIVERSE</strong>
+          <span className="loading-line"><i /></span>
+        </div>
+      )}
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <div className="particles" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, index) => <i key={index} style={{ "--i": index }} />)}
+      </div>
+      <div className="cursor-glow" style={{ transform: `translate(${cursorPosition.x}px, ${cursorPosition.y}px)` }} aria-hidden="true" />
+
+      <header className="site-header">
+        <a className="brand" href="?view=inicio" onClick={closeMenu}>
+          <span className="brand-mark">✦</span>
+          <span>MEOW<span className="brand-accent">.UNIVERSE</span></span>
+        </a>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menu">
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+        <nav className={menuOpen ? "nav nav-open" : "nav"}>
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Comunidade", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+            <a key={view} href={`?view=${view}`} onClick={closeMenu}>{label}</a>
+          ))}
+          <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
+            TikTok <ArrowUpRight size={15} />
+          </a>
+        </nav>
+      </header>
+
+      <main key={currentView} className="page-transition">
+        {currentView === "inicio" && <section className="hero section-shell" id="inicio">
+          <div className="hero-copy reveal">
+            <div className="eyebrow"><span className="status-dot" /> UM FAN SITE FEITO COM CARINHO</div>
+            <p className="hero-kicker">WELCOME TO THE</p>
+            <h1 aria-label="MEOWVERSE">
+              {"MEOW".split("").map((letter, index) => <span className="title-letter" key={`m-${index}`} style={{ "--letter": index }}>{letter}</span>)}
+              {"VERSE".split("").map((letter, index) => <span className="title-letter title-accent" key={`v-${index}`} style={{ "--letter": index + 4 }}>{letter}</span>)}
+              <i>✦</i>
+            </h1>
+            <p className="hero-description">
+              Um cantinho da internet dedicado ao universo de cosplays,
+              personagens e momentos compartilhados por <strong>Meow</strong>.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="?view=galeria">Explorar universo <ArrowUpRight size={17} /></a>
+              <a className="button button-ghost" href={TIKTOK_URL} target="_blank" rel="noreferrer"><Play size={16} /> Ver TikTok</a>
+            </div>
+            <div className="hero-meta"><span><Sparkles size={15} /> COSPLAY</span><span>✦</span><span>ANIME CULTURE</span><span>✦</span><span>FAN PROJECT</span></div>
+          </div>
+
+          <div className="hero-art reveal">
+            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+            <div className="hero-frame">
+              <div className="hero-image-window">
+                <img className="hero-profile-image" src="/images/hero.jpg" alt="Foto principal da conta" />
+              </div>
+              <div className="frame-label"><span>PROFILE / 001</span><span>MEOW <b>✦</b></span></div>
+            </div>
+            <div className="floating-tag tag-top">✧ DIGITAL FAN SPACE</div>
+            <div className="floating-tag tag-bottom"><span className="tag-pulse" /> COSPLAY ARCHIVE</div>
+            <span className="deco-star star-a">✦</span><span className="deco-star star-b">✧</span>
+          </div>
+          <a className="scroll-cue" href="?view=galeria"><span /> EXPLORAR GALERIA</a>
+        </section>}
+
+        {currentView === "inicio" && <section className="intro-strip">
+          <div className="section-shell intro-inner">
+            <span>01 / THE UNIVERSE</span>
+            <p>Personagens, criatividade e diferentes formas de entrar em um novo universo.</p>
+            <Sparkles size={19} />
+          </div>
+        </section>}
+
+        {currentView === "inicio" && <>
+          <section className="section-shell home-discover">
+            <div className="community-stats glass-panel reveal">
+              <div><Users size={20} /><strong>{communityStats.participants}</strong><span>participantes</span></div>
+              <div><Heart size={20} /><strong>{communityStats.messages}</strong><span>mensagens compartilhadas</span></div>
+              <div><ImageIcon size={20} /><strong>{communityStats.fanarts}</strong><span>fan arts aprovadas</span></div>
+            </div>
+            <div className="section-heading reveal">
+              <div><span className="eyebrow">PERSONAGENS EM DESTAQUE</span><h2>Explore o arquivo<span>.</span></h2></div>
+              <a className="text-link" href="?view=personagens">Ver personagens <ArrowUpRight size={16} /></a>
+            </div>
+            <div className="home-character-grid">
+              {characterCards.map((character, index) => (
+                <a className={`home-character glass-panel home-character-${character.accent} reveal`} href="?view=personagens" key={character.name}>
+                  <span className="home-character-number">0{index + 1} / CHARACTER FILE</span>
+                  <div className="home-character-symbol">{index === 0 ? "✦" : index === 1 ? "✧" : "✴"}</div>
+                  <strong>{character.name}</strong>
+                  <small>{character.source}</small>
+                  <span className="home-character-open">Abrir ficha <ArrowUpRight size={14} /></span>
+                </a>
+              ))}
+            </div>
+          </section>
+          <section className="section-shell home-journal">
+            <div className="section-heading reveal">
+              <div><span className="eyebrow">MEOW JOURNAL / ATUALIZAÇÕES</span><h2>Do universo<span>.</span></h2></div>
+              <a className="text-link" href="?view=journal">Todas as novidades <ArrowUpRight size={16} /></a>
+            </div>
+            <div className="journal-preview-grid">
+              {journalPosts.slice(0, 2).map(post => (
+                <button className={`journal-preview glass-panel ${post.cover} reveal`} key={post.title} onClick={() => setSelectedPost(post)}>
+                  <small>{post.type} · {post.date}</small><strong>{post.title}</strong><span>Ler mais <ArrowUpRight size={15} /></span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>}
+
+        {currentView === "galeria" && <section className="section-shell content-section" id="galeria">
+          <div className="section-heading">
+            <div><span className="eyebrow">02 / VISUAL ARCHIVE</span><h2>Galeria<span>.</span></h2></div>
+            <p>Uma coleção visual para organizar cosplays e momentos publicados.</p>
+          </div>
+          <div className="filter-row" role="group" aria-label="Filtrar galeria">
+            {filters.map(item => <button key={item} className={filter === item ? "filter active" : "filter"} onClick={() => setFilter(item)}>{item}</button>)}
+          </div>
+          <div className="gallery-grid">
+            {visibleGallery.map(item => (
+              <div className="gallery-item reveal" key={item.id}>
+                <PhotoCard item={item} onOpen={setSelected} />
+                <button className={favoriteIds.includes(item.id) ? "favorite-toggle is-favorite" : "favorite-toggle"} onClick={() => toggleFavorite(item.id)} aria-label={favoriteIds.includes(item.id) ? `Remover ${item.title} dos favoritos` : `Favoritar ${item.title}`}>
+                  <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="section-footnote">Favoritos ficam salvos neste dispositivo. Use somente imagens próprias ou autorizadas.</p>
+        </section>}
+
+        {currentView === "personagens" && <section className="character-section" id="personagens">
+          <div className="section-shell character-inner">
+            <div className="character-copy reveal">
+              <span className="eyebrow">03 / CHARACTER COLLECTION</span>
+              <h2>Cada cosplay,<br /><em>um novo universo.</em></h2>
+              <p>Conheça as fichas dos personagens do universo MEOW. Os detalhes serão atualizados conforme novas caracterizações forem confirmadas.</p>
+              <a className="text-link" href="?view=galeria">Explorar a galeria <ArrowUpRight size={17} /></a>
+            </div>
+            <div className="character-list reveal">
+              {characterCards.map((character, index) => (
+                <article className={`character-card character-${character.accent}`} key={character.name}>
+                  <div className="character-card-top"><span>CHARACTER / 00{index + 1}</span><Star size={16} /></div>
+                  <div className="character-card-art"><span>✧</span><div className="character-silhouette">{character.name.slice(-2)}</div><span>✦</span></div>
+                  <div className="character-card-copy"><strong>{character.name}</strong><small>{character.source}</small><span>{character.role}</span></div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <form className="section-shell universe-quiz glass-panel reveal" onSubmit={submitQuiz}>
+            <div><span className="eyebrow">QUIZ DO UNIVERSO</span><h3>{quizQuestion.prompt}</h3></div>
+            <div className="quiz-answers">
+              {quizQuestion.options.map(option => (
+                <label key={option}><input type="radio" name="universe-quiz" value={option} checked={quizChoice === option} onChange={() => setQuizChoice(option)} /><span>{option}</span></label>
+              ))}
+            </div>
+            <button className="button button-primary" type="submit" disabled={!quizChoice}>Responder <ArrowUpRight size={16} /></button>
+            <Feedback message={quizResult} />
+          </form>
+        </section>}
+
+        {currentView === "videos" && <section className="section-shell content-section video-section">
+          <div className="section-heading">
+            <div><span className="eyebrow">04 / FROM TIKTOK</span><h2>Vídeos<span>.</span></h2></div>
+            <p>Veja as publicações diretamente na plataforma original.</p>
+          </div>
+          <div className="video-grid">
+            {videoCards.map((video, index) => (
+              <a className="video-card reveal" href={video.url} target="_blank" rel="noreferrer" key={video.title}>
+                <div className="video-thumb">
+                  <img src="/images/hero.jpg" alt="" />
+                  <span className="video-play"><Play size={20} fill="currentColor" /></span>
+                  <span className="video-duration">{video.duration}</span>
+                </div>
+                <div className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>Ver no TikTok <ArrowUpRight size={15} /></span></div>
+              </a>
+            ))}
+          </div>
+        </section>}
+
+        {currentView === "bastidores" && <section className="section-shell behind-section">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">04 / BEHIND THE COSPLAY</span><h2>Bastidores<span>.</span></h2></div>
+            <p>Do primeiro esboço ao resultado final: detalhes da preparação de cada cosplay.</p>
+          </div>
+          <div className="behind-grid">
+            {[
+              ["01", "Referências", "Pesquisa de poses, cores e detalhes do personagem."],
+              ["02", "Figurino", "Seleção, ajustes e montagem dos acessórios."],
+              ["03", "Maquiagem", "Testes de maquiagem, cabelo e expressão."],
+              ["04", "Produção", "Fotos, iluminação, poses e momentos espontâneos."]
+            ].map(([number, title, text]) => (
+              <article className="behind-card reveal" key={number}>
+                <span>{number}</span><ImageIcon size={26} /><h3>{title}</h3><p>{text}</p>
+              </article>
+            ))}
+          </div>
+          <section className="wallpaper-section">
+            <div className="section-heading reveal">
+              <div><span className="eyebrow">DIGITAL GOODS</span><h2>Wallpapers<span>.</span></h2></div>
+              <p>Baixe fundos digitais originais do MEOW.UNIVERSE.</p>
+            </div>
+            <div className="wallpaper-grid">
+              {wallpaperColors.map((wallpaper, index) => (
+                <article className={`wallpaper-card wallpaper-${index + 1} reveal`} key={wallpaper.name}>
+                  <div className="wallpaper-art"><span>✦</span><small>MEOW.UNIVERSE</small></div>
+                  <div><strong>{wallpaper.name}</strong><a href={makeWallpaper(wallpaper.colors)} download={`meow-universe-${index + 1}.svg`}>Baixar wallpaper <Download size={15} /></a></div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section className="exclusive-banner glass-panel reveal">
+            <LockKeyhole size={22} />
+            <div><strong>Arquivo exclusivo</strong><p>Área reservada para conteúdos especiais. Novidades serão anunciadas no Journal.</p></div>
+            <a className="text-link" href="?view=journal">Acompanhar <ArrowUpRight size={15} /></a>
+          </section>
+        </section>}
+
+        {currentView === "journal" && <section className="section-shell journal-section">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">06 / MEOW JOURNAL</span><h2>Novidades<span>.</span></h2></div>
+            <p>Projetos, eventos e atualizações do universo MEOW.</p>
+          </div>
+          <div className="journal-filters" role="group" aria-label="Filtrar novidades">
+            {journalCategories.map(category => (
+              <button className={journalCategory === category ? "filter active" : "filter"} onClick={() => setJournalCategory(category)} key={category}>{category}</button>
+            ))}
+          </div>
+          <div className="journal-list">
+            {visibleJournalPosts.map(post => (
+              <article className={`journal-card reveal ${post.cover}`} key={post.title}>
+                <div className="journal-cover" aria-hidden="true"><span>✦</span></div>
+                <div className="journal-meta"><span>{post.date}</span><small>{post.type}</small></div>
+                <div className="journal-content"><h3>{post.title}</h3><p>{post.text}</p><button className="text-link" onClick={() => setSelectedPost(post)}>Ler mais <ArrowUpRight size={16} /></button></div>
+              </article>
+            ))}
+          </div>
+        </section>}
+
+        {currentView === "comunidade" && <section className="section-shell community-section">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">07 / COMMUNITY</span><h2>Participe<span>.</span></h2></div>
+            <p>Deixe uma mensagem, escolha seu cosplay favorito e faça parte do universo.</p>
+          </div>
+          <div className="community-grid">
+            <form className="community-panel reveal" onSubmit={submitCommunityMessage}>
+              <span className="panel-label">MENSAGENS DA COMUNIDADE</span>
+              <input
+                className="community-name"
+                value={communityName}
+                onChange={event => setCommunityName(event.target.value)}
+                placeholder="Seu nome"
+                maxLength={30}
+                required
+              />
+              <textarea
+                value={communityMessage}
+                onChange={event => setCommunityMessage(event.target.value)}
+                placeholder="Escreva uma mensagem para Meow..."
+                maxLength={180}
+                aria-label="Mensagem para a comunidade"
+                required
+              />
+              <button className="button button-primary" type="submit" disabled={sendingMessage}>
+                {sendingMessage ? <><LoaderCircle className="loading-icon" size={16} /> Publicando...</> : <>Publicar mensagem <ArrowUpRight size={16} /></>}
+              </button>
+              <Feedback message={communityStatus} />
+              <div className="community-messages">
+                {messages.length ? messages.map((message, index) => (
+                  <article className="message-entry" key={`${message.id}-${index}`}><strong>{message.author}</strong><p>{message.text}</p><small>{new Date(message.created_at).toLocaleString("pt-BR")}</small></article>
+                )) : <p className="empty-message">Seja a primeira pessoa a deixar uma mensagem.</p>}
+              </div>
+            </form>
+            <div className="community-side">
+              <form className="community-panel reveal" onSubmit={submitFanart}>
+                <span className="panel-label">ENVIE SUA FAN ART</span>
+                <input className="community-name" value={fanartName} onChange={event => setFanartName(event.target.value)} placeholder="Seu nome" maxLength={30} required />
+                <input className="community-name" value={fanartCaption} onChange={event => setFanartCaption(event.target.value)} placeholder="Legenda da fan art" maxLength={160} />
+                <input className="fanart-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setFanartFile(event.target.files?.[0] || null)} required />
+                <button className="button button-primary" type="submit" disabled={sendingFanart || !fanartFile}>
+                  {sendingFanart ? <><LoaderCircle className="loading-icon" size={16} /> Publicando...</> : <>Enviar para aprovação <ArrowUpRight size={16} /></>}
+                </button>
+                <Feedback message={fanartStatus} />
+              </form>
+              <form className="community-panel poll-panel reveal" onSubmit={submitVote}>
+                <span className="panel-label">ENQUETE DA SEMANA</span>
+                <h3>Qual cosplay você mais gosta?</h3>
+                {pollOptions.map(option => (
+                  <label className="poll-option" key={option}>
+                    <input type="radio" name="cosplay" value={option} checked={selectedPoll === option} onChange={() => setSelectedPoll(option)} />
+                    <span>{option}</span><b>{pollVotes[option]} votos</b>
+                    <span className="poll-progress"><i style={{ width: `${Object.values(pollVotes).reduce((total, count) => total + count, 0) ? pollVotes[option] / Object.values(pollVotes).reduce((total, count) => total + count, 0) * 100 : 0}%` }} /></span>
+                  </label>
+                ))}
+                <button className="button button-primary" type="submit" disabled={!selectedPoll || hasVoted || sendingVote}>
+                  {sendingVote ? <><LoaderCircle className="loading-icon" size={16} /> Enviando...</> : <>{hasVoted ? "Voto registrado" : "Votar"} <Heart size={16} /></>}
+                </button>
+                <Feedback message={pollStatus} />
+              </form>
+              <section className="community-panel ranking-panel reveal">
+                <span className="panel-label"><Trophy size={14} /> VOZES DA COMUNIDADE</span>
+                {communityStats.ranking.length ? communityStats.ranking.map((person, index) => (
+                  <div className="ranking-row" key={person.author}><span>0{index + 1}</span><strong>{person.author}</strong><small>{person.total} mensagens</small></div>
+                )) : <p className="empty-message">O ranking aparece conforme a conversa acontece.</p>}
+              </section>
+            </div>
+          </div>
+          {fanarts.length > 0 && (
+            <div className="fanart-gallery">
+              <div className="section-heading"><div><span className="eyebrow">FAN ART APROVADA</span><h2>Arte da comunidade<span>.</span></h2></div></div>
+              <div className="gallery-grid">
+                {fanarts.map(fanart => (
+                  <article className="fanart-card" key={fanart.id}>
+                    <img src={`/uploads/${fanart.filename}`} alt={`Fan art de ${fanart.author}`} loading="lazy" />
+                    <div><strong>{fanart.author}</strong><p>{fanart.caption}</p></div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>}
+
+        {currentView === "admin" && <section className="section-shell admin-section">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">ADMIN / MODERAÇÃO</span><h2>Painel da Meow<span>.</span></h2></div>
+            <p>Aprove fan arts e acompanhe o conteúdo da comunidade.</p>
+          </div>
+          {!adminToken ? (
+            <form className="admin-login reveal" onSubmit={loginAdmin}>
+              <label>Usuário<input value={adminUsername} onChange={event => setAdminUsername(event.target.value)} required /></label>
+              <label>Senha<input type="password" value={adminPassword} onChange={event => setAdminPassword(event.target.value)} required /></label>
+              <button className="button button-primary" type="submit">Entrar <ArrowUpRight size={16} /></button>
+              <Feedback message={adminStatus} />
+            </form>
+          ) : (
+            <div className="admin-content">
+              <div className="admin-toolbar"><span>{pendingAdminFanarts} aguardando · {adminMessages.length} comentários carregados</span><button onClick={() => { setAdminToken(""); localStorage.removeItem("meow-admin-token"); }}>Sair</button></div>
+              <section className="admin-moderation-section">
+                <h3>Fotos e fan arts</h3>
+                {adminFanarts.length ? adminFanarts.map(fanart => (
+                  <article className="moderation-card" key={fanart.id}>
+                    <img src={`/uploads/${fanart.filename}`} alt={`Fan art enviada por ${fanart.author}`} />
+                    <div><span className={`moderation-status status-${fanart.status}`}>{fanart.status === "pending" ? "Aguardando aprovação" : fanart.status === "approved" ? "Publicada" : "Rejeitada"}</span><strong>{fanart.author}</strong><p>{fanart.caption || "Sem legenda"}</p><small>{new Date(fanart.created_at).toLocaleString("pt-BR")}</small></div>
+                    <div className="moderation-actions">
+                      {fanart.status === "pending" && <>
+                        <button onClick={() => moderateFanart(fanart.id, "approved")}>Aprovar</button>
+                        <button onClick={() => moderateFanart(fanart.id, "rejected")}>Rejeitar</button>
+                      </>}
+                      <button className="delete-action" onClick={() => deleteFanart(fanart)} aria-label={`Excluir fan art de ${fanart.author}`}><Trash2 size={16} /> Excluir</button>
+                    </div>
+                  </article>
+                )) : <p className="empty-message">Nenhuma foto ou fan art enviada.</p>}
+              </section>
+              <section className="admin-comments-section">
+                <h3>Comentários da comunidade</h3>
+                {adminMessages.length ? adminMessages.map(message => (
+                  <article className="admin-message-card" key={message.id}>
+                    <div><strong>{message.author}</strong><small>{new Date(message.created_at).toLocaleString("pt-BR")}</small><p>{message.text}</p></div>
+                    <button className="delete-action" onClick={() => deleteCommunityMessage(message)} aria-label={`Excluir comentário de ${message.author}`}><Trash2 size={16} /><span>Excluir</span></button>
+                  </article>
+                )) : <p className="empty-message">Nenhum comentário para moderar.</p>}
+              </section>
+              <Feedback message={adminStatus} />
+            </div>
+          )}
+        </section>}
+
+        {currentView === "doar" && <section className="donation-section" id="doar">
+          <div className="section-shell donation-grid">
+            <div className="donation-copy">
+              <span className="eyebrow">06 / APOIE O PRÓXIMO COSPLAY</span>
+              <h2>Ajude a criar<br /><em>um novo universo.</em></h2>
+              <p>Seu apoio ajuda a realizar o próximo cosplay, incluindo materiais, acessórios e detalhes da caracterização.</p>
+              <div className="donation-note"><Heart size={16} /> Qualquer valor faz diferença.</div>
+            </div>
+
+            <form className="donation-card" onSubmit={handleDonation}>
+              <div className="donation-card-heading">
+                <span>FAÇA SUA DOAÇÃO</span>
+                <Sparkles size={18} />
+              </div>
+              <p>Escolha um valor ou digite qualquer quantia.</p>
+              <div className="donation-presets" aria-label="Valores sugeridos">
+                {donationPresets.map(value => (
+                  <button
+                    type="button"
+                    key={value}
+                    className={Number(donationAmount) === value ? "preset active" : "preset"}
+                    onClick={() => {
+                      setDonationAmount(String(value));
+                      setDonationMessage("");
+                    }}
+                  >
+                    R$ {value}
+                  </button>
+                ))}
+              </div>
+              <label className="amount-field" htmlFor="donation-amount">
+                <span>Outro valor</span>
+                <div><b>R$</b><input
+                  id="donation-amount"
+                  name="amount"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={donationAmount}
+                  onChange={event => {
+                    setDonationAmount(event.target.value);
+                    setDonationMessage("");
+                  }}
+                  aria-describedby="donation-message"
+                /></div>
+              </label>
+              <button className="button button-primary donation-submit" type="submit">
+                Enviar doação <ArrowUpRight size={17} />
+              </button>
+              <p className="donation-message" id="donation-message" role="status">{donationMessage}</p>
+              <small>Pagamento seguro · Você pode doar qualquer valor</small>
+            </form>
+          </div>
+        </section>}
+
+        {currentView === "sobre" && <section className="about-section" id="sobre">
+          <div className="section-shell about-grid">
+            <div><span className="eyebrow">05 / ABOUT THIS PROJECT</span><h2>Feito por fãs,<br /><em>com respeito.</em></h2></div>
+            <div className="about-text">
+              <p>MEOW UNIVERSE é um projeto independente de fã, criado para celebrar e organizar referências ao conteúdo público de <strong>@miumiu__cat</strong>.</p>
+              <p>Este site não é oficial, não representa a criadora e não possui vínculo com ela. Todo conteúdo de terceiros deve permanecer creditado e ser utilizado com autorização.</p>
+              <div className="about-signature"><Heart size={15} /> UM PROJETO DE FÃ</div>
+            </div>
+          </div>
+        </section>}
+
+        {currentView === "creditos" && <section className="section-shell credits-section" id="creditos">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">07 / CREDITOS</span><h2>Quem faz<br /><em>o universo.</em></h2></div>
+            <p>Um espaço para reconhecer pessoas, referências e colaboradores do projeto.</p>
+          </div>
+          <div className="credits-grid">
+            <article className="credit-card reveal"><span>01</span><strong>Criação & cosplay</strong><p>Meow — personagem principal, criação e apresentação.</p></article>
+            <article className="credit-card reveal"><span>02</span><strong>Conteúdo público</strong><p>Vídeos e imagens publicados com os respectivos créditos de origem.</p></article>
+            <article className="credit-card reveal"><span>03</span><strong>Comunidade</strong><p>Fãs que acompanham, compartilham e ajudam a manter o universo vivo.</p></article>
+          </div>
+        </section>}
+      </main>
+
+      <footer id="creditos">
+        <div className="section-shell footer-main">
+          <a className="brand footer-brand" href="?view=inicio"><span className="brand-mark">✦</span><span>MEOW<span className="brand-accent">.UNIVERSE</span></span></a>
+          <p>Um universo de fã dedicado a Meow.</p>
+          <div className="footer-links">
+            <a className="footer-social" href={TIKTOK_URL} target="_blank" rel="noreferrer">TikTok @miumiu__cat <ArrowUpRight size={16} /></a>
+            <a href="?view=doar">Apoiar cosplay <Heart size={14} /></a>
+          </div>
+        </div>
+        <div className="section-shell footer-bottom"><span>© {new Date().getFullYear()} MEOW UNIVERSE</span><span>FAN-MADE WEBSITE · NÃO OFICIAL</span><a href="?view=inicio">VOLTAR AO INÍCIO ↑</a></div>
+      </footer>
+
+      {selected && (
+        <div className="modal-backdrop" role="presentation" onClick={() => setSelected(null)}>
+          <div className="modal-card lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelected(null)} aria-label="Fechar"><X /></button>
+            <button className="lightbox-nav lightbox-prev" onClick={() => moveLightbox(-1)} aria-label="Imagem anterior">‹</button>
+            <img src={selected.image} alt={selected.title} onError={event => { event.currentTarget.style.display = "none"; }} />
+            <button className="lightbox-nav lightbox-next" onClick={() => moveLightbox(1)} aria-label="Próxima imagem">›</button>
+            <div className="lightbox-caption"><strong>{selected.title}</strong><span>{selected.category} · {selectedIndex + 1}/{visibleGallery.length}</span></div>
+          </div>
+        </div>
+      )}
+      {selectedPost && (
+        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedPost(null)}>
+          <article className={`journal-detail-modal ${selectedPost.cover}`} role="dialog" aria-modal="true" aria-labelledby="journal-detail-title" onClick={event => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedPost(null)} aria-label="Fechar"><X /></button>
+            <span className="eyebrow">{selectedPost.type} / {selectedPost.date}</span>
+            <h2 id="journal-detail-title">{selectedPost.title}</h2>
+            <p>{selectedPost.detail}</p>
+            <a className="text-link" href="?view=journal" onClick={() => setSelectedPost(null)}>Voltar ao Journal <ArrowUpRight size={16} /></a>
+          </article>
+        </div>
+      )}
+    </>
+  );
+}
