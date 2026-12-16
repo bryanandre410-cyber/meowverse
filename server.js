@@ -12,10 +12,6 @@ import 'dotenv/config';
 // Ou, se usar o nome .env.local especificamente:
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
-import { sql } from './db.js';
-
-// Exemplo: buscar dados
-const resultados = await sql`SELECT * FROM sua_tabela`;
 
 
 // Resolve persistent upload/config directories relative to this server file.
