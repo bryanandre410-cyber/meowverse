@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Menu, X, Sparkles, ArrowUpRight, Heart, Download, Trash2,
-  Play, Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2
+  Play, Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2, Send
 } from "lucide-react";
 
 // Links and fixed content shown across the site's pages.
@@ -777,32 +777,69 @@ export default function App() {
             <p>Deixe uma mensagem, escolha seu cosplay favorito e faça parte do universo.</p>
           </div>
           <div className="community-grid">
-            <form className="community-panel reveal" onSubmit={submitCommunityMessage}>
-              <span className="panel-label">MENSAGENS DA COMUNIDADE</span>
-              <input
-                className="community-name"
-                value={communityName}
-                onChange={event => setCommunityName(event.target.value)}
-                placeholder="Seu nome"
-                maxLength={30}
-                required
-              />
-              <textarea
-                value={communityMessage}
-                onChange={event => setCommunityMessage(event.target.value)}
-                placeholder="Escreva uma mensagem para Meow..."
-                maxLength={180}
-                aria-label="Mensagem para a comunidade"
-                required
-              />
-              <button className="button button-primary" type="submit" disabled={sendingMessage}>
-                {sendingMessage ? <><LoaderCircle className="loading-icon" size={16} /> Publicando...</> : <>Publicar mensagem <ArrowUpRight size={16} /></>}
-              </button>
-              <Feedback message={communityStatus} />
-              <div className="community-messages">
-                {messages.length ? messages.map((message, index) => (
-                  <article className="message-entry" key={`${message.id}-${index}`}><strong>{message.author}</strong><p>{message.text}</p><small>{new Date(message.created_at).toLocaleString("pt-BR")}</small></article>
-                )) : <p className="empty-message">Seja a primeira pessoa a deixar uma mensagem.</p>}
+            <form className="community-panel chat-panel reveal" onSubmit={submitCommunityMessage}>
+              <div className="chat-header">
+                <span className="chat-profile-avatar" aria-hidden="true">M</span>
+                <div className="chat-profile-details">
+                  <strong>Chat da Meow</strong>
+                  <span>Conversa pública</span>
+                </div>
+                <span className="chat-room-badge">CHAT ABERTO</span>
+              </div>
+              <div className="chat-history" role="log" aria-live="polite" aria-label="Mensagens da comunidade">
+                {messages.length ? messages.slice().reverse().map(message => {
+                  const isOwnMessage = communityName.trim().toLocaleLowerCase() === message.author.toLocaleLowerCase();
+                  return (
+                    <article className={`chat-message${isOwnMessage ? " chat-message-own" : ""}`} key={message.id}>
+                      {!isOwnMessage && <span className="chat-message-avatar" aria-hidden="true">{message.author.charAt(0).toUpperCase()}</span>}
+                      <div className="chat-bubble">
+                        <div className="chat-message-meta">
+                          <strong>{isOwnMessage ? "Você" : message.author}</strong>
+                          <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</time>
+                        </div>
+                        <p>{message.text}</p>
+                      </div>
+                      {isOwnMessage && <span className="chat-message-avatar chat-message-avatar-own" aria-hidden="true">{message.author.charAt(0).toUpperCase()}</span>}
+                    </article>
+                  );
+                }) : (
+                  <div className="chat-empty-state">
+                    <span aria-hidden="true">✦</span>
+                    <strong>A conversa começa aqui</strong>
+                    <p>Envie uma mensagem para participar do chat da comunidade.</p>
+                  </div>
+                )}
+              </div>
+              <div className="chat-composer">
+                <input
+                  className="chat-name-input"
+                  value={communityName}
+                  onChange={event => setCommunityName(event.target.value)}
+                  placeholder="Seu nome no chat"
+                  maxLength={30}
+                  aria-label="Seu nome no chat"
+                  required
+                />
+                <div className="chat-compose-row">
+                  <textarea
+                    className="chat-message-input"
+                    value={communityMessage}
+                    onChange={event => setCommunityMessage(event.target.value)}
+                    placeholder="Escreva uma mensagem..."
+                    maxLength={180}
+                    aria-label="Mensagem para a comunidade"
+                    rows={1}
+                    required
+                  />
+                  <button className="button button-primary chat-send" type="submit" aria-label="Enviar mensagem" disabled={sendingMessage}>
+                    {sendingMessage ? <LoaderCircle className="loading-icon" size={18} /> : <Send size={18} />}
+                  </button>
+                </div>
+                <div className="chat-composer-footer">
+                  <small>Mensagens visíveis para todos</small>
+                  <span>{communityMessage.length}/180</span>
+                </div>
+                <Feedback message={communityStatus} />
               </div>
             </form>
             <div className="community-side">
