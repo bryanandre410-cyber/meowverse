@@ -543,7 +543,7 @@ export default function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Comunidade", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Chat Fan", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
             <a key={view} href={`?view=${view}`} onClick={closeMenu}>{label}</a>
           ))}
           <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
