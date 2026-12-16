@@ -59,7 +59,10 @@ const gallery = [
   { id: 3, title: "Personagem 01", category: "Personagens", image: "/images/character-01.jpg", note: "Adicione uma foto autorizada aqui." },
   { id: 4, title: "Cosplay 03", category: "Cosplays", image: "/images/cosplay-03.jpg", note: "Adicione uma foto autorizada aqui." },
   { id: 5, title: "Bastidores", category: "Momentos", image: "/images/moment-01.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 6, title: "Personagem 02", category: "Personagens", image: "/images/character-02.jpg", note: "Adicione uma foto autorizada aqui." }
+  { id: 6, title: "Personagem 02", category: "Personagens", image: "/images/character-02.jpg", note: "Adicione uma foto autorizada aqui." },
+  { id: 7, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes.webp", note: "Cosplay de Krul Tepes." },
+  { id: 8, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-01.jpg", note: "Cosplay natalino da Reze." },
+  { id: 9, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-02.jpg", note: "Cosplay natalino da Reze." }
 ];
 
 const filters = ["Todos", "Cosplays", "Personagens", "Momentos"];
