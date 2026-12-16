@@ -4,6 +4,7 @@ import {
   Play, Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2
 } from "lucide-react";
 
+// Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const PAYMENT_URL = "";
 const donationPresets = [10, 25, 50, 100];
@@ -79,7 +80,9 @@ const wallpaperColors = [
   { name: "Portal Ciano", colors: ["#07131d", "#39d5ff", "#8b35ff"] },
   { name: "Galáxia Violeta", colors: ["#100817", "#8b35ff", "#f052d9"] }
 ];
+// Generates a downloadable wallpaper as an SVG data URL without a server request.
 const makeWallpaper = colors => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="g"><stop stop-color="${colors[1]}" stop-opacity=".85"/><stop offset="1" stop-color="${colors[0]}"/></radialGradient><linearGradient id="l"><stop stop-color="${colors[1]}" stop-opacity=".2"/><stop offset="1" stop-color="${colors[2]}" stop-opacity=".65"/></linearGradient></defs><rect width="1200" height="800" fill="${colors[0]}"/><circle cx="600" cy="400" r="430" fill="url(#g)"/><circle cx="600" cy="400" r="315" fill="none" stroke="url(#l)" stroke-width="2"/><circle cx="600" cy="400" r="235" fill="none" stroke="${colors[2]}" stroke-opacity=".45" stroke-dasharray="3 14"/><path d="M600 265l34 100 101 35-101 34-34 101-34-101-101-34 101-35z" fill="${colors[1]}" fill-opacity=".72"/><text x="600" y="690" fill="#fff" fill-opacity=".72" font-family="sans-serif" font-size="26" text-anchor="middle" letter-spacing="10">MEOW UNIVERSE</text></svg>`)}`;
+// Uses success/error wording to apply the matching accessible feedback style.
 const getFeedbackClass = message => {
   if (!message) return "submit-feedback";
   return /enviad|registrad|excluíd|aprovad|publicad|correto/i.test(message)
@@ -87,6 +90,7 @@ const getFeedbackClass = message => {
     : "submit-feedback feedback-error";
 };
 
+// Reusable status message for forms and actions.
 function Feedback({ message }) {
   return (
     <p key={message || "empty"} className={getFeedbackClass(message)} role="status">
@@ -97,6 +101,7 @@ function Feedback({ message }) {
     </p>
   );
 }
+// Converts unsuccessful API responses into errors that forms can display.
 const api = async (path, options = {}) => {
   const response = await fetch(path, options);
   if (!response.ok) {
@@ -106,6 +111,7 @@ const api = async (path, options = {}) => {
   return response.status === 204 ? null : response.json();
 };
 
+// Gallery card with a fallback when an image asset is not available.
 function PhotoCard({ item, onOpen }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -124,7 +130,42 @@ function PhotoCard({ item, onOpen }) {
   );
 }
 
+// Fetch pending moderation images with the admin token instead of exposing them publicly.
+function AdminFanartImage({ fanart, token }) {
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageError, setImageError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl;
+    const loadImage = async () => {
+      try {
+        const response = await fetch(`/api/admin/fanarts/${fanart.id}/image`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) throw new Error("Não foi possível carregar esta imagem.");
+        objectUrl = URL.createObjectURL(await response.blob());
+        if (active) setImageUrl(objectUrl);
+        else URL.revokeObjectURL(objectUrl);
+      } catch (error) {
+        if (active) setImageError(error.message);
+      }
+    };
+
+    loadImage();
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [fanart.id, token]);
+
+  if (imageError) return <div className="moderation-image-error" role="status">{imageError}</div>;
+  if (!imageUrl) return <div className="moderation-image-loading" role="status">Carregando imagem...</div>;
+  return <img src={imageUrl} alt={`Fan art enviada por ${fanart.author}`} />;
+}
+
 export default function App() {
+  // Shared UI, navigation, and gallery state.
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("Todos");
   const [selected, setSelected] = useState(null);
@@ -138,6 +179,7 @@ export default function App() {
   const [communityStatus, setCommunityStatus] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
   const [messages, setMessages] = useState([]);
+  // Visitor submissions and moderation data returned by the API.
   const [fanarts, setFanarts] = useState([]);
   const [fanartName, setFanartName] = useState("");
   const [fanartCaption, setFanartCaption] = useState("");
@@ -150,6 +192,7 @@ export default function App() {
   const [adminFanarts, setAdminFanarts] = useState([]);
   const [adminMessages, setAdminMessages] = useState([]);
   const [adminStatus, setAdminStatus] = useState("");
+  // Poll state is persisted locally where needed to prevent repeat votes.
   const [pollVotes, setPollVotes] = useState({ "Cosplay 01": 0, "Cosplay 02": 0, "Cosplay 03": 0 });
   const [selectedPoll, setSelectedPoll] = useState("");
   const [pollStatus, setPollStatus] = useState("");
@@ -175,6 +218,7 @@ export default function App() {
   const [quizChoice, setQuizChoice] = useState("");
   const [quizResult, setQuizResult] = useState("");
 
+  // Derive filtered content so the same selection drives the gallery and lightbox.
   const visibleGallery = useMemo(
     () => filter === "Todos" ? gallery : gallery.filter(item => item.category === filter),
     [filter]
@@ -183,17 +227,20 @@ export default function App() {
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
+    // Hide the initial splash screen after its short entrance animation.
     const timer = window.setTimeout(() => setLoading(false), 750);
     return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
+    // Track the pointer for the decorative cursor glow and remove the listener on cleanup.
     const moveCursor = event => setCursorPosition({ x: event.clientX, y: event.clientY });
     window.addEventListener("pointermove", moveCursor);
     return () => window.removeEventListener("pointermove", moveCursor);
   }, []);
 
   useEffect(() => {
+    // Load public community data together, then refresh it periodically for visitors.
     let active = true;
     const loadCommunity = async () => {
       try {
@@ -223,6 +270,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Fetch moderation queues only after an admin is signed in on the admin page.
     if (!adminToken || currentView !== "admin") return;
     const headers = { Authorization: `Bearer ${adminToken}` };
     Promise.all([
@@ -239,6 +287,7 @@ export default function App() {
   }, [adminToken, currentView]);
 
   useEffect(() => {
+    // Reveal animated sections as they enter the viewport.
     const elements = document.querySelectorAll(".reveal");
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -254,6 +303,7 @@ export default function App() {
   }, [currentView, filter]);
 
   useEffect(() => {
+    // Support Escape and arrow-key navigation in the gallery and article dialogs.
     if (!selected && !selectedPost) return undefined;
     const handleKeyDown = event => {
       if (event.key === "Escape") {
@@ -272,6 +322,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selected, selectedPost, visibleGallery]);
 
+  // Validate a free-form donation amount before redirecting to the payment provider.
   const handleDonation = event => {
     event.preventDefault();
     const amount = Number(donationAmount.replace(",", "."));
@@ -295,6 +346,7 @@ export default function App() {
     currency: "BRL"
   }).format(value);
 
+  // Submit a visitor message and update the visible list without waiting for polling.
   const submitCommunityMessage = async event => {
     event.preventDefault();
     setCommunityStatus("");
@@ -314,6 +366,7 @@ export default function App() {
     }
   };
 
+  // Upload fan art for admin review; it is not shown publicly until approved.
   const submitFanart = async event => {
     event.preventDefault();
     setFanartStatus("");
@@ -341,6 +394,7 @@ export default function App() {
     }
   };
 
+  // Authenticate the administrator and retain the short-lived token for API requests.
   const loginAdmin = async event => {
     event.preventDefault();
     setAdminStatus("");
@@ -358,6 +412,7 @@ export default function App() {
     }
   };
 
+  // Update a fan art's review status, then refresh the public gallery.
   const moderateFanart = async (id, status) => {
     try {
       await api(`/api/admin/fanarts/${id}`, {
@@ -377,6 +432,7 @@ export default function App() {
     }
   };
 
+  // Destructive moderation actions require confirmation before calling the API.
   const deleteFanart = async fanart => {
     if (!window.confirm(`Excluir permanentemente a fan art enviada por ${fanart.author}?`)) return;
     try {
@@ -433,6 +489,7 @@ export default function App() {
     }
   };
 
+  // Keep gallery favorites on this browser, independent from server accounts.
   const toggleFavorite = id => {
     setFavoriteIds(previous => {
       const next = previous.includes(id) ? previous.filter(favoriteId => favoriteId !== id) : [...previous, id];
@@ -458,6 +515,7 @@ export default function App() {
     setSelected(visibleGallery[nextIndex]);
   };
 
+  // Shared layout surrounds one query-string-selected page at a time.
   return (
     <>
       {loading && (
@@ -474,6 +532,7 @@ export default function App() {
       </div>
       <div className="cursor-glow" style={{ transform: `translate(${cursorPosition.x}px, ${cursorPosition.y}px)` }} aria-hidden="true" />
 
+      {/* Navigation and background effects are shared by every page. */}
       <header className="site-header">
         <a className="brand" href="?view=inicio" onClick={closeMenu}>
           <span className="brand-mark">✦</span>
@@ -492,7 +551,9 @@ export default function App() {
         </nav>
       </header>
 
+      {/* Each view is a separate page selected by the ?view= query parameter. */}
       <main key={currentView} className="page-transition">
+        {/* Home: hero, community overview, featured characters, and recent posts. */}
         {currentView === "inicio" && <section className="hero section-shell" id="inicio">
           <div className="hero-copy reveal">
             <div className="eyebrow"><span className="status-dot" /> UM FAN SITE FEITO COM CARINHO</div>
@@ -574,6 +635,7 @@ export default function App() {
           </section>
         </>}
 
+        {/* Gallery: category filters, favorites, and the image lightbox. */}
         {currentView === "galeria" && <section className="section-shell content-section" id="galeria">
           <div className="section-heading">
             <div><span className="eyebrow">02 / VISUAL ARCHIVE</span><h2>Galeria<span>.</span></h2></div>
@@ -595,6 +657,7 @@ export default function App() {
           <p className="section-footnote">Favoritos ficam salvos neste dispositivo. Use somente imagens próprias ou autorizadas.</p>
         </section>}
 
+        {/* Character profiles and the interactive universe quiz. */}
         {currentView === "personagens" && <section className="character-section" id="personagens">
           <div className="section-shell character-inner">
             <div className="character-copy reveal">
@@ -625,6 +688,7 @@ export default function App() {
           </form>
         </section>}
 
+        {/* Video cards open their original posts on TikTok. */}
         {currentView === "videos" && <section className="section-shell content-section video-section">
           <div className="section-heading">
             <div><span className="eyebrow">04 / FROM TIKTOK</span><h2>Vídeos<span>.</span></h2></div>
@@ -644,6 +708,7 @@ export default function App() {
           </div>
         </section>}
 
+        {/* Behind-the-scenes information, generated wallpapers, and exclusive-content notice. */}
         {currentView === "bastidores" && <section className="section-shell behind-section">
           <div className="section-heading reveal">
             <div><span className="eyebrow">04 / BEHIND THE COSPLAY</span><h2>Bastidores<span>.</span></h2></div>
@@ -682,6 +747,7 @@ export default function App() {
           </section>
         </section>}
 
+        {/* Journal filters locally curated posts and opens each article in a dialog. */}
         {currentView === "journal" && <section className="section-shell journal-section">
           <div className="section-heading reveal">
             <div><span className="eyebrow">06 / MEOW JOURNAL</span><h2>Novidades<span>.</span></h2></div>
@@ -703,6 +769,7 @@ export default function App() {
           </div>
         </section>}
 
+        {/* Community page: messages, fan art submissions, poll, and approved art. */}
         {currentView === "comunidade" && <section className="section-shell community-section">
           <div className="section-heading reveal">
             <div><span className="eyebrow">07 / COMMUNITY</span><h2>Participe<span>.</span></h2></div>
@@ -777,7 +844,7 @@ export default function App() {
               <div className="gallery-grid">
                 {fanarts.map(fanart => (
                   <article className="fanart-card" key={fanart.id}>
-                    <img src={`/uploads/${fanart.filename}`} alt={`Fan art de ${fanart.author}`} loading="lazy" />
+                    <img src={`/api/fanarts/${fanart.id}/image`} alt={`Fan art de ${fanart.author}`} loading="lazy" />
                     <div><strong>{fanart.author}</strong><p>{fanart.caption}</p></div>
                   </article>
                 ))}
@@ -786,6 +853,7 @@ export default function App() {
           )}
         </section>}
 
+        {/* Admin page: authenticate, review fan art, and remove content. */}
         {currentView === "admin" && <section className="section-shell admin-section">
           <div className="section-heading reveal">
             <div><span className="eyebrow">ADMIN / MODERAÇÃO</span><h2>Painel da Meow<span>.</span></h2></div>
@@ -805,7 +873,7 @@ export default function App() {
                 <h3>Fotos e fan arts</h3>
                 {adminFanarts.length ? adminFanarts.map(fanart => (
                   <article className="moderation-card" key={fanart.id}>
-                    <img src={`/uploads/${fanart.filename}`} alt={`Fan art enviada por ${fanart.author}`} />
+                    <AdminFanartImage fanart={fanart} token={adminToken} />
                     <div><span className={`moderation-status status-${fanart.status}`}>{fanart.status === "pending" ? "Aguardando aprovação" : fanart.status === "approved" ? "Publicada" : "Rejeitada"}</span><strong>{fanart.author}</strong><p>{fanart.caption || "Sem legenda"}</p><small>{new Date(fanart.created_at).toLocaleString("pt-BR")}</small></div>
                     <div className="moderation-actions">
                       {fanart.status === "pending" && <>
@@ -831,6 +899,7 @@ export default function App() {
           )}
         </section>}
 
+        {/* Donation form accepts a suggested amount or any positive custom amount. */}
         {currentView === "doar" && <section className="donation-section" id="doar">
           <div className="section-shell donation-grid">
             <div className="donation-copy">
@@ -886,6 +955,7 @@ export default function App() {
           </div>
         </section>}
 
+        {/* Project disclaimer and creator/community credits. */}
         {currentView === "sobre" && <section className="about-section" id="sobre">
           <div className="section-shell about-grid">
             <div><span className="eyebrow">05 / ABOUT THIS PROJECT</span><h2>Feito por fãs,<br /><em>com respeito.</em></h2></div>
@@ -910,6 +980,7 @@ export default function App() {
         </section>}
       </main>
 
+      {/* Footer links remain visible on every page. */}
       <footer id="creditos">
         <div className="section-shell footer-main">
           <a className="brand footer-brand" href="?view=inicio"><span className="brand-mark">✦</span><span>MEOW<span className="brand-accent">.UNIVERSE</span></span></a>
@@ -922,6 +993,7 @@ export default function App() {
         <div className="section-shell footer-bottom"><span>© {new Date().getFullYear()} MEOW UNIVERSE</span><span>FAN-MADE WEBSITE · NÃO OFICIAL</span><a href="?view=inicio">VOLTAR AO INÍCIO ↑</a></div>
       </footer>
 
+      {/* Modal layers are rendered outside <main> so they cover the full viewport. */}
       {selected && (
         <div className="modal-backdrop" role="presentation" onClick={() => setSelected(null)}>
           <div className="modal-card lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={e => e.stopPropagation()}>
