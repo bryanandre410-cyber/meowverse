@@ -1158,101 +1158,30 @@ button:active:not(:disabled),
 
 .video-card {
   position: relative;
+  min-height: 150px;
   overflow: hidden;
   border-radius: 9px;
 }
 
-.video-open {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
+.video-link {
+  display: flex;
+  height: 100%;
+  min-height: 150px;
+  align-items: stretch;
   color: inherit;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.video-open:focus-visible {
+.video-link .video-card-copy {
+  width: 100%;
+  justify-content: center;
+}
+
+.video-link:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: -3px;
 }
 
-.video-thumb img {
-  transition: transform .6s ease, filter .5s ease;
-}
-
-.video-open:hover .video-thumb img {
-  transform: scale(1.06);
-  filter: saturate(1.08) brightness(.8);
-}
-
-.video-card-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px 16px;
-}
-
-.video-card-actions > a,
-.video-favorite {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 0;
-  background: transparent;
-  color: var(--teal);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.video-favorite {
-  padding: 7px;
-  color: #d7cedf;
-}
-
-.video-favorite.is-favorite {
-  color: var(--pink);
-}
-
-.video-modal {
-  position: relative;
-  width: min(760px, 94vw);
-  max-height: 92vh;
-  overflow-y: auto;
-  padding: 24px;
-  border: 1px solid #ffffff2b;
-  border-radius: 12px;
-  background: #100d19;
-  box-shadow: 0 30px 100px #000b;
-}
-
-.video-modal h2 {
-  margin: 0 50px 18px 0;
-  font: 600 20px 'Space Grotesk', sans-serif;
-}
-
-.video-player-frame {
-  width: min(100%, 430px);
-  max-height: 68vh;
-  aspect-ratio: 9 / 16;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #050408;
-}
-
-.video-player-frame iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.video-modal > .text-link {
-  display: flex;
-  justify-content: center;
-  margin: 18px auto 0;
-}
 
 .contact-section {
   min-height: 70vh;
@@ -1431,15 +1360,6 @@ button:active:not(:disabled),
   .contact-submit-row .button {
     width: 100%;
     justify-content: center;
-  }
-
-  .video-modal {
-    padding: 18px 12px;
-  }
-
-  .video-player-frame {
-    width: min(100%, 360px);
-    max-height: 62vh;
   }
 }
 

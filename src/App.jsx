@@ -1,13 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Menu, X, Sparkles, ArrowUpRight, Heart, Download, Trash2,
-  Play, Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2, Send
+  Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2, Send
 } from "lucide-react";
 
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const PAYMENT_URL = "";
-const getTikTokVideoId = url => url.match(/\/video\/(\d+)(?:[/?]|$)/)?.[1] || "";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
   { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1 },
@@ -17,43 +16,31 @@ const videoCards = [
   {
     title: "Cosplay 01",
     label: "VÍDEO 01",
-    duration: "00:15",
-    thumbnail: "/images/reze-natalina-02.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7712642826835594516?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 02",
     label: "VÍDEO 02",
-    duration: "00:22",
-    thumbnail: "/images/krul-tepes.webp",
     url: "https://www.tiktok.com/@miumiu__cat/video/7711195479815638293?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 03",
     label: "VÍDEO 03",
-    duration: "00:18",
-    thumbnail: "/images/reze-natalina-01.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7718201377167576340?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 04",
     label: "VÍDEO 04",
-    duration: "00:15",
-    thumbnail: "/images/hero.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7718201823252827444?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 05",
     label: "VÍDEO 05",
-    duration: "00:15",
-    thumbnail: "/images/krul-tepes.webp",
     url: "https://www.tiktok.com/@miumiu__cat/video/7717463235368144149?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 06",
     label: "VÍDEO 06",
-    duration: "00:15",
-    thumbnail: "/images/reze-natalina-02.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7704897125229858068?is_from_webapp=1&sender_device=pc"
   }
 ];
@@ -174,7 +161,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("Todos");
   const [selected, setSelected] = useState(null);
-  const [selectedVideo, setSelectedVideo] = useState(null);
   const [characterFilter, setCharacterFilter] = useState("Todos");
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
@@ -228,13 +214,6 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("meow-gallery-favorites") || "[]");
-    } catch {
-      return [];
-    }
-  });
-  const [favoriteVideos, setFavoriteVideos] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("meow-video-favorites") || "[]");
     } catch {
       return [];
     }
@@ -329,12 +308,11 @@ export default function App() {
 
   useEffect(() => {
     // Support Escape and arrow-key navigation in media and article dialogs.
-    if (!selected && !selectedPost && !selectedVideo) return undefined;
+    if (!selected && !selectedPost) return undefined;
     const handleKeyDown = event => {
       if (event.key === "Escape") {
         setSelected(null);
         setSelectedPost(null);
-        setSelectedVideo(null);
       }
       if (!selected) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -346,7 +324,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selected, selectedPost, selectedVideo, visibleGallery]);
+  }, [selected, selectedPost, visibleGallery]);
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 500);
@@ -600,14 +578,6 @@ export default function App() {
     });
   };
 
-  const toggleVideoFavorite = title => {
-    setFavoriteVideos(previous => {
-      const next = previous.includes(title) ? previous.filter(item => item !== title) : [...previous, title];
-      localStorage.setItem("meow-video-favorites", JSON.stringify(next));
-      return next;
-    });
-  };
-
   const submitQuiz = event => {
     event.preventDefault();
     setQuizResult(quizChoice === quizQuestion.answer ? "Correto! Fan arts aparecem somente depois da aprovação." : "Ainda não. Tente novamente!");
@@ -617,7 +587,6 @@ export default function App() {
     ? journalPosts
     : journalPosts.filter(post => post.type === journalCategory);
   const pendingAdminFanarts = adminFanarts.filter(item => item.status === "pending").length;
-  const selectedVideoId = selectedVideo ? getTikTokVideoId(selectedVideo.url) : "";
 
   const selectedIndex = selected ? visibleGallery.findIndex(item => item.id === selected.id) : -1;
   const moveLightbox = direction => {
@@ -813,24 +782,12 @@ export default function App() {
           <div className="video-grid">
             {videoCards.map(video => (
               <article className="video-card reveal" key={video.title}>
-                <button className="video-open" onClick={() => setSelectedVideo(video)} aria-label={`Assistir ${video.title}`}>
-                <div className="video-thumb">
-                  <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
-                  <span className="video-play"><Play size={20} fill="currentColor" /></span>
-                  <span className="video-duration">{video.duration}</span>
-                </div>
-                <span className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>Assistir no site <Play size={14} /></span></span>
-                </button>
-                <div className="video-card-actions">
-                  <button className={favoriteVideos.includes(video.title) ? "video-favorite is-favorite" : "video-favorite"} onClick={() => toggleVideoFavorite(video.title)} aria-label={favoriteVideos.includes(video.title) ? `Remover ${video.title} dos favoritos` : `Favoritar ${video.title}`}>
-                    <Heart size={15} fill={favoriteVideos.includes(video.title) ? "currentColor" : "none"} />
-                  </button>
-                  <a href={video.url} target="_blank" rel="noreferrer">TikTok original <ArrowUpRight size={14} /></a>
-                </div>
+                <a className="video-link" href={video.url} target="_blank" rel="noreferrer" aria-label={`Abrir ${video.title} no TikTok`}>
+                  <span className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>TikTok original <ArrowUpRight size={14} /></span></span>
+                </a>
               </article>
             ))}
           </div>
-          {favoriteVideos.length > 0 && <p className="section-footnote">Seus favoritos ficam salvos neste dispositivo: {favoriteVideos.join(", ")}.</p>}
         </section>}
 
         {/* Behind-the-scenes information, generated wallpapers, and exclusive-content notice. */}
@@ -1218,26 +1175,6 @@ export default function App() {
             <p>{selectedPost.detail}</p>
             <a className="text-link" href="?view=journal" onClick={() => setSelectedPost(null)}>Voltar ao Journal <ArrowUpRight size={16} /></a>
           </article>
-        </div>
-      )}
-      {selectedVideo && (
-        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedVideo(null)}>
-          <section className="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" onClick={event => event.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedVideo(null)} aria-label="Fechar vídeo"><X /></button>
-            <h2 id="video-modal-title">{selectedVideo.title}</h2>
-            {selectedVideoId ? (
-              <div className="video-player-frame">
-                <iframe
-                  src={`https://www.tiktok.com/player/v1/${selectedVideoId}?music_info=1&description=1`}
-                  title={`Vídeo TikTok: ${selectedVideo.title}`}
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                />
-              </div>
-            ) : <p className="empty-message">Não foi possível carregar o player. Abra a publicação original.</p>}
-            <a className="text-link" href={selectedVideo.url} target="_blank" rel="noreferrer">Abrir publicação original no TikTok <ArrowUpRight size={15} /></a>
-          </section>
         </div>
       )}
       {showBackToTop && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Voltar ao topo">↑</button>}
