@@ -16,6 +16,7 @@ const videoCards = [
   {
     title: "Cosplay 01",
     label: "VÍDEO 01",
+    cover: "/images/video-01-cover.png",
     url: "https://www.tiktok.com/@miumiu__cat/video/7712642826835594516?is_from_webapp=1&sender_device=pc"
   },
   {
@@ -780,6 +781,7 @@ export default function App() {
             {videoCards.map(video => (
               <article className="video-card reveal" key={video.title}>
                 <a className="video-link" href={video.url} target="_blank" rel="noreferrer" aria-label={`Abrir ${video.title} no TikTok`}>
+                  {video.cover && <img className="video-cover" src={video.cover} alt={`Capa do ${video.title}`} loading="lazy" />}
                   <span className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>TikTok original <ArrowUpRight size={14} /></span></span>
                 </a>
               </article>
