@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Menu, X, Sparkles, ArrowUpRight, Heart, Download, Trash2,
-  Image as ImageIcon, Star, Users, Trophy, LockKeyhole, LoaderCircle, CheckCircle2, Send
+  Menu, X, Sparkles, ArrowUpRight, Heart, Trash2,
+  Image as ImageIcon, Star, Users, Trophy, LoaderCircle, CheckCircle2, Send
 } from "lucide-react";
 
 // Links and fixed content shown across the site's pages.
@@ -61,13 +61,6 @@ const quizQuestion = {
   options: ["Receber aprovação da Meow", "Ter muitos votos", "Ser publicada no TikTok"],
   answer: "Receber aprovação da Meow"
 };
-const wallpaperColors = [
-  { name: "Nebula Rosa", colors: ["#140b24", "#f052d9", "#8b35ff"] },
-  { name: "Portal Ciano", colors: ["#07131d", "#39d5ff", "#8b35ff"] },
-  { name: "Galáxia Violeta", colors: ["#100817", "#8b35ff", "#f052d9"] }
-];
-// Generates a downloadable wallpaper as an SVG data URL without a server request.
-const makeWallpaper = colors => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="g"><stop stop-color="${colors[1]}" stop-opacity=".85"/><stop offset="1" stop-color="${colors[0]}"/></radialGradient><linearGradient id="l"><stop stop-color="${colors[1]}" stop-opacity=".2"/><stop offset="1" stop-color="${colors[2]}" stop-opacity=".65"/></linearGradient></defs><rect width="1200" height="800" fill="${colors[0]}"/><circle cx="600" cy="400" r="430" fill="url(#g)"/><circle cx="600" cy="400" r="315" fill="none" stroke="url(#l)" stroke-width="2"/><circle cx="600" cy="400" r="235" fill="none" stroke="${colors[2]}" stroke-opacity=".45" stroke-dasharray="3 14"/><path d="M600 265l34 100 101 35-101 34-34 101-34-101-101-34 101-35z" fill="${colors[1]}" fill-opacity=".72"/><text x="600" y="690" fill="#fff" fill-opacity=".72" font-family="sans-serif" font-size="26" text-anchor="middle" letter-spacing="10">MEOW UNIVERSE</text></svg>`)}`;
 // Uses success/error wording to apply the matching accessible feedback style.
 const getFeedbackClass = message => {
   if (!message) return "submit-feedback";
@@ -325,7 +318,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (currentView === "journal") {
+    if (currentView === "journal" || currentView === "bastidores") {
       window.location.replace("?view=inicio");
     }
   }, [currentView]);
@@ -336,7 +329,6 @@ export default function App() {
       galeria: "Galeria",
       personagens: selectedCharacter?.name || "Personagens",
       videos: "Vídeos",
-      bastidores: "Bastidores",
       comunidade: "Chat Fan",
       contato: "Contato",
       doar: "Apoiar cosplay",
@@ -613,7 +605,7 @@ export default function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
             <a key={view} href={`?view=${view}`} onClick={closeMenu} aria-current={currentView === view ? "page" : undefined}>{label}</a>
           ))}
           <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
@@ -768,44 +760,6 @@ export default function App() {
               </article>
             ))}
           </div>
-        </section>}
-
-        {/* Behind-the-scenes information, generated wallpapers, and exclusive-content notice. */}
-        {currentView === "bastidores" && <section className="section-shell behind-section">
-          <div className="section-heading reveal">
-            <div><span className="eyebrow">04 / BEHIND THE COSPLAY</span><h2>Bastidores<span>.</span></h2></div>
-            <p>Do primeiro esboço ao resultado final: detalhes da preparação de cada cosplay.</p>
-          </div>
-          <div className="behind-grid">
-            {[
-              ["01", "Referências", "Pesquisa de poses, cores e detalhes do personagem."],
-              ["02", "Figurino", "Seleção, ajustes e montagem dos acessórios."],
-              ["03", "Maquiagem", "Testes de maquiagem, cabelo e expressão."],
-              ["04", "Produção", "Fotos, iluminação, poses e momentos espontâneos."]
-            ].map(([number, title, text]) => (
-              <article className="behind-card reveal" key={number}>
-                <span>{number}</span><ImageIcon size={26} /><h3>{title}</h3><p>{text}</p>
-              </article>
-            ))}
-          </div>
-          <section className="wallpaper-section">
-            <div className="section-heading reveal">
-              <div><span className="eyebrow">DIGITAL GOODS</span><h2>Wallpapers<span>.</span></h2></div>
-              <p>Baixe fundos digitais originais do MEOW.UNIVERSE.</p>
-            </div>
-            <div className="wallpaper-grid">
-              {wallpaperColors.map((wallpaper, index) => (
-                <article className={`wallpaper-card wallpaper-${index + 1} reveal`} key={wallpaper.name}>
-                  <div className="wallpaper-art"><span>✦</span><small>MEOW.UNIVERSE</small></div>
-                  <div><strong>{wallpaper.name}</strong><a href={makeWallpaper(wallpaper.colors)} download={`meow-universe-${index + 1}.svg`}>Baixar wallpaper <Download size={15} /></a></div>
-                </article>
-              ))}
-            </div>
-          </section>
-          <section className="exclusive-banner glass-panel reveal">
-            <LockKeyhole size={22} />
-            <div><strong>Arquivo exclusivo</strong><p>Área reservada para conteúdos especiais e novidades do projeto.</p></div>
-          </section>
         </section>}
 
         {/* Community page: messages, fan art submissions, poll, and approved art. */}
