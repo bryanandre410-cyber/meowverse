@@ -194,6 +194,7 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
   const [donationMessage, setDonationMessage] = useState("");
+  const [routeRevision, setRouteRevision] = useState(0);
   const pageParams = new URLSearchParams(window.location.search);
   const currentView = pageParams.get("view") || "inicio";
   const selectedCharacter = characterCards.find(character => character.slug === pageParams.get("personagem"));
@@ -262,6 +263,18 @@ export default function App() {
   );
 
   const closeMenu = () => setMenuOpen(false);
+
+  const navigateCharacter = characterSlug => {
+    window.history.pushState({}, "", `?view=personagens&personagem=${characterSlug}`);
+    setRouteRevision(revision => revision + 1);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  useEffect(() => {
+    const handlePopState = () => setRouteRevision(revision => revision + 1);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   useEffect(() => {
     // Hide the initial splash screen after its short entrance animation.
@@ -727,7 +740,7 @@ export default function App() {
       </header>
 
       {/* Each view is a separate page selected by the ?view= query parameter. */}
-      <main key={currentView} className="page-transition">
+      <main key={`${currentView}-${pageParams.get("personagem") || ""}-${routeRevision}`} className="page-transition">
         {/* Home: hero, community overview, featured characters, and recent posts. */}
         {currentView === "inicio" && <section className="hero section-shell" id="inicio">
           <div className="hero-copy reveal">
@@ -846,14 +859,15 @@ export default function App() {
                     <span>Outros personagens</span>
                     <div>
                       {characterCards.filter(character => character.slug !== selectedCharacter.slug).map(character => (
-                        <a
-                          href={`?view=personagens&personagem=${character.slug}`}
+                        <button
+                          type="button"
+                          onClick={() => navigateCharacter(character.slug)}
                           key={character.slug}
                           title={`Abrir ${character.name}`}
                         >
                           <img src={character.image} alt="" loading="lazy" />
                           <strong>{character.name}</strong>
-                        </a>
+                        </button>
                       ))}
                     </div>
                   </div>

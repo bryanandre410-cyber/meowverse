@@ -1197,15 +1197,19 @@ button:active:not(:disabled),
   gap: 8px;
 }
 
-.character-topic-nav a {
+.character-topic-nav a,
+.character-topic-nav button {
   display: grid;
   grid-template-rows: 86px auto;
   overflow: hidden;
+  padding: 0;
   border: 1px solid #ffffff1c;
   border-radius: 7px;
   background: #171320;
   color: #fff;
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .character-topic-nav img {
