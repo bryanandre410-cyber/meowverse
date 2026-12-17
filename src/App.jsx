@@ -7,65 +7,67 @@ import {
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const PAYMENT_URL = "";
+const getTikTokVideoId = url => url.match(/\/video\/(\d+)(?:[/?]|$)/)?.[1] || "";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
-  { name: "Personagem 01", source: "Anime a identificar", role: "Cosplay em destaque", accent: "pink" },
-  { name: "Personagem 02", source: "Anime a identificar", role: "Nova caracterização", accent: "teal" },
-  { name: "Personagem 03", source: "Anime a identificar", role: "Em breve", accent: "purple" }
+  { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1 },
+  { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 }
 ];
 const videoCards = [
   {
     title: "Cosplay 01",
     label: "VÍDEO 01",
     duration: "00:15",
+    thumbnail: "/images/reze-natalina-02.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7712642826835594516?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 02",
     label: "VÍDEO 02",
     duration: "00:22",
+    thumbnail: "/images/krul-tepes.webp",
     url: "https://www.tiktok.com/@miumiu__cat/video/7711195479815638293?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 03",
     label: "VÍDEO 03",
     duration: "00:18",
+    thumbnail: "/images/reze-natalina-01.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7718201377167576340?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 04",
     label: "VÍDEO 04",
     duration: "00:15",
+    thumbnail: "/images/hero.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7718201823252827444?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 05",
     label: "VÍDEO 05",
     duration: "00:15",
+    thumbnail: "/images/krul-tepes.webp",
     url: "https://www.tiktok.com/@miumiu__cat/video/7717463235368144149?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 06",
     label: "VÍDEO 06",
     duration: "00:15",
+    thumbnail: "/images/reze-natalina-02.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7704897125229858068?is_from_webapp=1&sender_device=pc"
   }
 ];
 
-// Substitua os caminhos abaixo por imagens que você tenha autorização para usar.
 const gallery = [
-  { id: 1, title: "Cosplay 01", category: "Cosplays", image: "/images/cosplay-01.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 2, title: "Cosplay 02", category: "Cosplays", image: "/images/cosplay-02.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 3, title: "Personagem 01", category: "Personagens", image: "/images/character-01.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 4, title: "Cosplay 03", category: "Cosplays", image: "/images/cosplay-03.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 5, title: "Bastidores", category: "Momentos", image: "/images/moment-01.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 6, title: "Personagem 02", category: "Personagens", image: "/images/character-02.jpg", note: "Adicione uma foto autorizada aqui." },
-  { id: 7, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes.webp", note: "Cosplay de Krul Tepes." },
-  { id: 8, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-01.jpg", note: "Cosplay natalino da Reze." },
-  { id: 9, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-02.jpg", note: "Cosplay natalino da Reze." }
+  { id: 1, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes.webp", note: "Caracterização inspirada em Krul Tepes, de Owari no Seraph.", credit: "Imagem enviada para a galeria." },
+  { id: 2, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-01.jpg", note: "Versão natalina da personagem Reze.", credit: "Imagem enviada para a galeria." },
+  { id: 3, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-02.jpg", note: "Detalhes do cosplay natalino de Reze.", credit: "Imagem enviada para a galeria." },
+  { id: 4, title: "Foto de perfil", category: "Momentos", image: "/images/hero.jpg", note: "Retrato usado na apresentação do MEOW.UNIVERSE.", credit: "Imagem de perfil enviada para o site." },
+  { id: 5, title: "Meow Gótica", category: "Cosplays", image: "/images/meow-gotica.png", note: "Registro da Meow caracterizada com estética gótica.", credit: "Imagem enviada para a galeria." }
 ];
 
-const filters = ["Todos", "Cosplays", "Personagens", "Momentos"];
+const filters = ["Todos", "Cosplays", "Momentos"];
+const characterFilters = ["Todos", ...new Set(characterCards.map(character => character.anime))];
 const journalPosts = [
   { date: "15 DEZ 2026", type: "COSPLAY", title: "Um novo personagem entra no universo", text: "Um espaço para acompanhar referências, preparação e detalhes de novas caracterizações.", detail: "O arquivo de personagens reúne os cosplays publicados e as referências confirmadas. Quando houver novas informações e imagens autorizadas, elas serão adicionadas aqui.", cover: "cover-pink" },
   { date: "08 DEZ 2026", type: "BASTIDORES", title: "Da ideia ao figurino", text: "Uma visão geral das etapas de preparação de um cosplay.", detail: "Pesquisa visual, escolha de materiais, ajustes, maquiagem e fotografia fazem parte do processo de trazer uma caracterização à vida.", cover: "cover-purple" },
@@ -172,14 +174,20 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("Todos");
   const [selected, setSelected] = useState(null);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [characterFilter, setCharacterFilter] = useState("Todos");
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
   const [donationMessage, setDonationMessage] = useState("");
-  const currentView = new URLSearchParams(window.location.search).get("view") || "inicio";
+  const pageParams = new URLSearchParams(window.location.search);
+  const currentView = pageParams.get("view") || "inicio";
+  const selectedCharacter = characterCards.find(character => character.slug === pageParams.get("personagem"));
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState("");
   const [communityMessage, setCommunityMessage] = useState("");
   const [communityStatus, setCommunityStatus] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
+  const [communityWebsite, setCommunityWebsite] = useState("");
   const [messages, setMessages] = useState([]);
   // Visitor submissions and moderation data returned by the API.
   const [fanarts, setFanarts] = useState([]);
@@ -193,6 +201,7 @@ export default function App() {
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem("meow-admin-token") || "");
   const [adminFanarts, setAdminFanarts] = useState([]);
   const [adminMessages, setAdminMessages] = useState([]);
+  const [adminContacts, setAdminContacts] = useState([]);
   const [adminStatus, setAdminStatus] = useState("");
   // Poll state is persisted locally where needed to prevent repeat votes.
   const [pollVotes, setPollVotes] = useState({ "Cosplay 01": 0, "Cosplay 02": 0, "Cosplay 03": 0 });
@@ -208,11 +217,24 @@ export default function App() {
     return id;
   });
   const [communityStats, setCommunityStats] = useState({ participants: 0, messages: 0, fanarts: 0, ranking: [] });
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactWebsite, setContactWebsite] = useState("");
+  const [contactStatus, setContactStatus] = useState("");
+  const [sendingContact, setSendingContact] = useState(false);
   const [journalCategory, setJournalCategory] = useState("Todas");
   const [selectedPost, setSelectedPost] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("meow-gallery-favorites") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [favoriteVideos, setFavoriteVideos] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("meow-video-favorites") || "[]");
     } catch {
       return [];
     }
@@ -233,6 +255,12 @@ export default function App() {
     const timer = window.setTimeout(() => setLoading(false), 750);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (currentView !== "galeria") return;
+    const imageId = Number(pageParams.get("foto"));
+    if (imageId) setSelected(gallery.find(item => item.id === imageId) || null);
+  }, [currentView]);
 
   useEffect(() => {
     // Load public community data together, then refresh it periodically for visitors.
@@ -270,10 +298,12 @@ export default function App() {
     const headers = { Authorization: `Bearer ${adminToken}` };
     Promise.all([
       api("/api/admin/fanarts", { headers }),
-      api("/api/admin/messages", { headers })
-    ]).then(([nextFanarts, nextMessages]) => {
+      api("/api/admin/messages", { headers }),
+      api("/api/admin/contacts", { headers })
+    ]).then(([nextFanarts, nextMessages, nextContacts]) => {
       setAdminFanarts(nextFanarts);
       setAdminMessages(nextMessages);
+      setAdminContacts(nextContacts);
     }).catch(error => {
       setAdminStatus(error.message);
       setAdminToken("");
@@ -298,12 +328,13 @@ export default function App() {
   }, [currentView, filter]);
 
   useEffect(() => {
-    // Support Escape and arrow-key navigation in the gallery and article dialogs.
-    if (!selected && !selectedPost) return undefined;
+    // Support Escape and arrow-key navigation in media and article dialogs.
+    if (!selected && !selectedPost && !selectedVideo) return undefined;
     const handleKeyDown = event => {
       if (event.key === "Escape") {
         setSelected(null);
         setSelectedPost(null);
+        setSelectedVideo(null);
       }
       if (!selected) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -315,7 +346,40 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selected, selectedPost, visibleGallery]);
+  }, [selected, selectedPost, selectedVideo, visibleGallery]);
+
+  useEffect(() => {
+    const handleScroll = () => setShowBackToTop(window.scrollY > 500);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const pageTitles = {
+      inicio: "Início",
+      galeria: "Galeria",
+      personagens: selectedCharacter?.name || "Personagens",
+      videos: "Vídeos",
+      bastidores: "Bastidores",
+      journal: "Novidades",
+      comunidade: "Chat Fan",
+      contato: "Contato",
+      doar: "Apoiar cosplay",
+      sobre: "Sobre",
+      creditos: "Créditos",
+      admin: "Administração"
+    };
+    const title = pageTitles[currentView] || pageTitles.inicio;
+    document.title = `${title} | MEOW.UNIVERSE`;
+    const descriptionContent = `Explore ${title.toLocaleLowerCase()} de cosplay, personagens e comunidade no MEOW.UNIVERSE.`;
+    const description = document.querySelector('meta[name="description"]');
+    const socialTitle = document.querySelector('meta[property="og:title"]');
+    const socialDescription = document.querySelector('meta[property="og:description"]');
+    if (description) description.content = descriptionContent;
+    if (socialTitle) socialTitle.content = document.title;
+    if (socialDescription) socialDescription.content = descriptionContent;
+  }, [currentView, selectedCharacter]);
 
   // Validate a free-form donation amount before redirecting to the payment provider.
   const handleDonation = event => {
@@ -350,10 +414,11 @@ export default function App() {
       const message = await api("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ author: communityName, text: communityMessage })
+        body: JSON.stringify({ author: communityName, text: communityMessage, website: communityWebsite })
       });
       setMessages(previous => [message, ...previous].slice(0, 50));
       setCommunityMessage("");
+      setCommunityWebsite("");
     } catch (error) {
       setCommunityStatus(error.message);
     } finally {
@@ -459,6 +524,47 @@ export default function App() {
     }
   };
 
+  const submitContact = async event => {
+    event.preventDefault();
+    setContactStatus("");
+    setSendingContact(true);
+    try {
+      await api("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: contactName,
+          email: contactEmail,
+          message: contactMessage,
+          website: contactWebsite
+        })
+      });
+      setContactStatus("Mensagem enviada! A administração poderá responder pelo e-mail informado.");
+      setContactName("");
+      setContactEmail("");
+      setContactMessage("");
+      setContactWebsite("");
+    } catch (error) {
+      setContactStatus(error.message);
+    } finally {
+      setSendingContact(false);
+    }
+  };
+
+  const deleteContact = async contact => {
+    if (!window.confirm(`Excluir a mensagem enviada por ${contact.name}?`)) return;
+    try {
+      await api(`/api/admin/contacts/${contact.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      setAdminContacts(previous => previous.filter(item => item.id !== contact.id));
+      setAdminStatus("Mensagem de contato excluída.");
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
   const submitVote = async event => {
     event.preventDefault();
     if (!selectedPoll || hasVoted) return;
@@ -494,6 +600,14 @@ export default function App() {
     });
   };
 
+  const toggleVideoFavorite = title => {
+    setFavoriteVideos(previous => {
+      const next = previous.includes(title) ? previous.filter(item => item !== title) : [...previous, title];
+      localStorage.setItem("meow-video-favorites", JSON.stringify(next));
+      return next;
+    });
+  };
+
   const submitQuiz = event => {
     event.preventDefault();
     setQuizResult(quizChoice === quizQuestion.answer ? "Correto! Fan arts aparecem somente depois da aprovação." : "Ainda não. Tente novamente!");
@@ -503,6 +617,7 @@ export default function App() {
     ? journalPosts
     : journalPosts.filter(post => post.type === journalCategory);
   const pendingAdminFanarts = adminFanarts.filter(item => item.status === "pending").length;
+  const selectedVideoId = selectedVideo ? getTikTokVideoId(selectedVideo.url) : "";
 
   const selectedIndex = selected ? visibleGallery.findIndex(item => item.id === selected.id) : -1;
   const moveLightbox = direction => {
@@ -536,8 +651,8 @@ export default function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Chat Fan", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
-            <a key={view} href={`?view=${view}`} onClick={closeMenu}>{label}</a>
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+            <a key={view} href={`?view=${view}`} onClick={closeMenu} aria-current={currentView === view ? "page" : undefined}>{label}</a>
           ))}
           <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
             TikTok <ArrowUpRight size={15} />
@@ -563,7 +678,7 @@ export default function App() {
             </p>
             <div className="hero-actions">
               <a className="button button-primary" href="?view=galeria">Explorar universo <ArrowUpRight size={17} /></a>
-              <a className="button button-ghost" href={TIKTOK_URL} target="_blank" rel="noreferrer"><Play size={16} /> Ver TikTok</a>
+              <a className="button button-ghost" href="?view=sobre"><Star size={16} /> Conhecer a história</a>
             </div>
             <div className="hero-meta"><span><Sparkles size={15} /> COSPLAY</span><span>✦</span><span>ANIME CULTURE</span><span>✦</span><span>FAN PROJECT</span></div>
           </div>
@@ -604,11 +719,11 @@ export default function App() {
             </div>
             <div className="home-character-grid">
               {characterCards.map((character, index) => (
-                <a className={`home-character glass-panel home-character-${character.accent} reveal`} href="?view=personagens" key={character.name}>
+                <a className={`home-character glass-panel home-character-${character.accent} reveal`} href={`?view=personagens&personagem=${character.slug}`} key={character.slug}>
                   <span className="home-character-number">0{index + 1} / CHARACTER FILE</span>
-                  <div className="home-character-symbol">{index === 0 ? "✦" : index === 1 ? "✧" : "✴"}</div>
+                  <img className="home-character-image" src={character.image} alt="" loading="lazy" decoding="async" />
                   <strong>{character.name}</strong>
-                  <small>{character.source}</small>
+                  <small>{character.anime}</small>
                   <span className="home-character-open">Abrir ficha <ArrowUpRight size={14} /></span>
                 </a>
               ))}
@@ -638,7 +753,7 @@ export default function App() {
           <div className="filter-row" role="group" aria-label="Filtrar galeria">
             {filters.map(item => <button key={item} className={filter === item ? "filter active" : "filter"} onClick={() => setFilter(item)}>{item}</button>)}
           </div>
-          <div className="gallery-grid">
+          <div className="gallery-grid gallery-mosaic">
             {visibleGallery.map(item => (
               <div className="gallery-item reveal" key={item.id}>
                 <PhotoCard item={item} onOpen={setSelected} />
@@ -651,35 +766,42 @@ export default function App() {
           <p className="section-footnote">Favoritos ficam salvos neste dispositivo. Use somente imagens próprias ou autorizadas.</p>
         </section>}
 
-        {/* Character profiles and the interactive universe quiz. */}
-        {currentView === "personagens" && <section className="character-section" id="personagens">
-          <div className="section-shell character-inner">
-            <div className="character-copy reveal">
-              <span className="eyebrow">03 / CHARACTER COLLECTION</span>
-              <h2>Cada cosplay,<br /><em>um novo universo.</em></h2>
-              <p>Conheça as fichas dos personagens do universo MEOW. Os detalhes serão atualizados conforme novas caracterizações forem confirmadas.</p>
-              <a className="text-link" href="?view=galeria">Explorar a galeria <ArrowUpRight size={17} /></a>
-            </div>
-            <div className="character-list reveal">
-              {characterCards.map((character, index) => (
-                <article className={`character-card character-${character.accent}`} key={character.name}>
-                  <div className="character-card-top"><span>CHARACTER / 00{index + 1}</span><Star size={16} /></div>
-                  <div className="character-card-art"><span>✧</span><div className="character-silhouette">{character.name.slice(-2)}</div><span>✦</span></div>
-                  <div className="character-card-copy"><strong>{character.name}</strong><small>{character.source}</small><span>{character.role}</span></div>
-                </article>
-              ))}
-            </div>
-          </div>
-          <form className="section-shell universe-quiz glass-panel reveal" onSubmit={submitQuiz}>
-            <div><span className="eyebrow">QUIZ DO UNIVERSO</span><h3>{quizQuestion.prompt}</h3></div>
-            <div className="quiz-answers">
-              {quizQuestion.options.map(option => (
-                <label key={option}><input type="radio" name="universe-quiz" value={option} checked={quizChoice === option} onChange={() => setQuizChoice(option)} /><span>{option}</span></label>
-              ))}
-            </div>
-            <button className="button button-primary" type="submit" disabled={!quizChoice}>Responder <ArrowUpRight size={16} /></button>
-            <Feedback message={quizResult} />
-          </form>
+        {/* Character archive supports anime filters and shareable individual profiles. */}
+        {currentView === "personagens" && <section className="section-shell content-section character-archive" id="personagens">
+          {selectedCharacter ? (
+            <article className="character-detail">
+              <a className="text-link" href="?view=personagens">← Todas as fichas</a>
+              <div className="character-detail-grid">
+                <img src={selectedCharacter.image} alt={`Cosplay de ${selectedCharacter.name}`} />
+                <div>
+                  <span className="eyebrow">{selectedCharacter.anime.toUpperCase()} / COSPLAY</span>
+                  <h1>{selectedCharacter.name}<span>.</span></h1>
+                  <p>{selectedCharacter.role}. Personagem de <strong>{selectedCharacter.anime}</strong>.</p>
+                  <a className="button button-primary" href={`?view=galeria&foto=${selectedCharacter.galleryId}`}>Ver fotos na galeria <ArrowUpRight size={16} /></a>
+                  <a className="text-link" href={TIKTOK_URL} target="_blank" rel="noreferrer">Mais referências no TikTok <ArrowUpRight size={15} /></a>
+                </div>
+              </div>
+            </article>
+          ) : (
+            <>
+              <div className="section-heading reveal">
+                <div><span className="eyebrow">03 / CHARACTER COLLECTION</span><h2>Fichas de cosplay<span>.</span></h2></div>
+                <p>Personagens identificados e suas respectivas obras de origem.</p>
+              </div>
+              <div className="filter-row" role="group" aria-label="Filtrar personagens por anime">
+                {characterFilters.map(anime => <button key={anime} className={characterFilter === anime ? "filter active" : "filter"} onClick={() => setCharacterFilter(anime)}>{anime}</button>)}
+              </div>
+              <div className="character-archive-grid">
+                {characterCards.filter(character => characterFilter === "Todos" || character.anime === characterFilter).map((character, index) => (
+                  <a className="character-archive-card reveal" key={character.slug} href={`?view=personagens&personagem=${character.slug}`}>
+                    <img src={character.image} alt={`Cosplay de ${character.name}`} loading="lazy" decoding="async" />
+                    <span className="character-card-top"><span>CHARACTER / 00{index + 1}</span><Star size={16} /></span>
+                    <span className="character-card-copy"><strong>{character.name}</strong><small>{character.anime}</small><span>{character.role}</span></span>
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
         </section>}
 
         {/* Video cards open their original posts on TikTok. */}
@@ -689,17 +811,26 @@ export default function App() {
             <p>Veja as publicações diretamente na plataforma original.</p>
           </div>
           <div className="video-grid">
-            {videoCards.map((video, index) => (
-              <a className="video-card reveal" href={video.url} target="_blank" rel="noreferrer" key={video.title}>
+            {videoCards.map(video => (
+              <article className="video-card reveal" key={video.title}>
+                <button className="video-open" onClick={() => setSelectedVideo(video)} aria-label={`Assistir ${video.title}`}>
                 <div className="video-thumb">
-                  <img src="/images/hero.jpg" alt="" />
+                  <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
                   <span className="video-play"><Play size={20} fill="currentColor" /></span>
                   <span className="video-duration">{video.duration}</span>
                 </div>
-                <div className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>Ver no TikTok <ArrowUpRight size={15} /></span></div>
-              </a>
+                <span className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>Assistir no site <Play size={14} /></span></span>
+                </button>
+                <div className="video-card-actions">
+                  <button className={favoriteVideos.includes(video.title) ? "video-favorite is-favorite" : "video-favorite"} onClick={() => toggleVideoFavorite(video.title)} aria-label={favoriteVideos.includes(video.title) ? `Remover ${video.title} dos favoritos` : `Favoritar ${video.title}`}>
+                    <Heart size={15} fill={favoriteVideos.includes(video.title) ? "currentColor" : "none"} />
+                  </button>
+                  <a href={video.url} target="_blank" rel="noreferrer">TikTok original <ArrowUpRight size={14} /></a>
+                </div>
+              </article>
             ))}
           </div>
+          {favoriteVideos.length > 0 && <p className="section-footnote">Seus favoritos ficam salvos neste dispositivo: {favoriteVideos.join(", ")}.</p>}
         </section>}
 
         {/* Behind-the-scenes information, generated wallpapers, and exclusive-content notice. */}
@@ -804,6 +935,7 @@ export default function App() {
                 )}
               </div>
               <div className="chat-composer">
+                <input className="form-trap" name="website" value={communityWebsite} onChange={event => setCommunityWebsite(event.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <input
                   className="chat-name-input"
                   value={communityName}
@@ -884,6 +1016,32 @@ export default function App() {
           )}
         </section>}
 
+        {currentView === "contato" && <section className="section-shell content-section contact-section">
+          <div className="section-heading reveal">
+            <div><span className="eyebrow">08 / FALE COM A GENTE</span><h2>Contato<span>.</span></h2></div>
+            <p>Envie uma mensagem privada para a administração do MEOW.UNIVERSE.</p>
+          </div>
+          <form className="contact-form glass-panel reveal" onSubmit={submitContact}>
+            <input className="form-trap" name="website" value={contactWebsite} onChange={event => setContactWebsite(event.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <label>Seu nome
+              <input value={contactName} onChange={event => setContactName(event.target.value)} maxLength={60} autoComplete="name" required />
+            </label>
+            <label>Seu e-mail
+              <input type="email" value={contactEmail} onChange={event => setContactEmail(event.target.value)} maxLength={254} autoComplete="email" required />
+            </label>
+            <label>Mensagem
+              <textarea value={contactMessage} onChange={event => setContactMessage(event.target.value)} maxLength={2000} rows={6} required />
+            </label>
+            <div className="contact-submit-row">
+              <button className="button button-primary" type="submit" disabled={sendingContact}>
+                {sendingContact ? <><LoaderCircle className="loading-icon" size={16} /> Enviando...</> : <>Enviar mensagem <Send size={16} /></>}
+              </button>
+              <small>Sua mensagem será privada e ficará visível somente no painel administrativo.</small>
+            </div>
+            <Feedback message={contactStatus} />
+          </form>
+        </section>}
+
         {/* Admin page: authenticate, review fan art, and remove content. */}
         {currentView === "admin" && <section className="section-shell admin-section">
           <div className="section-heading reveal">
@@ -899,7 +1057,7 @@ export default function App() {
             </form>
           ) : (
             <div className="admin-content">
-              <div className="admin-toolbar"><span>{pendingAdminFanarts} aguardando · {adminMessages.length} comentários carregados</span><button onClick={() => { setAdminToken(""); localStorage.removeItem("meow-admin-token"); }}>Sair</button></div>
+              <div className="admin-toolbar"><span>{pendingAdminFanarts} fan arts aguardando · {adminMessages.length} mensagens · {adminContacts.length} contatos</span><button onClick={() => { setAdminToken(""); localStorage.removeItem("meow-admin-token"); }}>Sair</button></div>
               <section className="admin-moderation-section">
                 <h3>Fotos e fan arts</h3>
                 {adminFanarts.length ? adminFanarts.map(fanart => (
@@ -924,6 +1082,15 @@ export default function App() {
                     <button className="delete-action" onClick={() => deleteCommunityMessage(message)} aria-label={`Excluir comentário de ${message.author}`}><Trash2 size={16} /><span>Excluir</span></button>
                   </article>
                 )) : <p className="empty-message">Nenhum comentário para moderar.</p>}
+              </section>
+              <section className="admin-comments-section">
+                <h3>Mensagens de contato</h3>
+                {adminContacts.length ? adminContacts.map(contact => (
+                  <article className="admin-message-card" key={contact.id}>
+                    <div><strong>{contact.name}</strong><a href={`mailto:${encodeURIComponent(contact.email)}`}>{contact.email}</a><small>{new Date(contact.created_at).toLocaleString("pt-BR")}</small><p>{contact.message}</p></div>
+                    <button className="delete-action" onClick={() => deleteContact(contact)} aria-label={`Excluir mensagem de ${contact.name}`}><Trash2 size={16} /><span>Excluir</span></button>
+                  </article>
+                )) : <p className="empty-message">Nenhuma mensagem de contato recebida.</p>}
               </section>
               <Feedback message={adminStatus} />
             </div>
@@ -1018,6 +1185,7 @@ export default function App() {
           <p>Um universo de fã dedicado a Meow.</p>
           <div className="footer-links">
             <a className="footer-social" href={TIKTOK_URL} target="_blank" rel="noreferrer">TikTok @miumiu__cat <ArrowUpRight size={16} /></a>
+            <a href="?view=contato">Contato <ArrowUpRight size={14} /></a>
             <a href="?view=doar">Apoiar cosplay <Heart size={14} /></a>
           </div>
         </div>
@@ -1032,7 +1200,12 @@ export default function App() {
             <button className="lightbox-nav lightbox-prev" onClick={() => moveLightbox(-1)} aria-label="Imagem anterior">‹</button>
             <img src={selected.image} alt={selected.title} onError={event => { event.currentTarget.style.display = "none"; }} />
             <button className="lightbox-nav lightbox-next" onClick={() => moveLightbox(1)} aria-label="Próxima imagem">›</button>
-            <div className="lightbox-caption"><strong>{selected.title}</strong><span>{selected.category} · {selectedIndex + 1}/{visibleGallery.length}</span></div>
+            <div className="lightbox-caption">
+              <strong>{selected.title}</strong>
+              <span>{selected.category} · {selectedIndex + 1}/{visibleGallery.length}</span>
+              {selected.note && <p>{selected.note}</p>}
+              <small>{selected.credit || "Crédito não informado."}</small>
+            </div>
           </div>
         </div>
       )}
@@ -1047,6 +1220,27 @@ export default function App() {
           </article>
         </div>
       )}
+      {selectedVideo && (
+        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedVideo(null)}>
+          <section className="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" onClick={event => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedVideo(null)} aria-label="Fechar vídeo"><X /></button>
+            <h2 id="video-modal-title">{selectedVideo.title}</h2>
+            {selectedVideoId ? (
+              <div className="video-player-frame">
+                <iframe
+                  src={`https://www.tiktok.com/player/v1/${selectedVideoId}?music_info=1&description=1`}
+                  title={`Vídeo TikTok: ${selectedVideo.title}`}
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+            ) : <p className="empty-message">Não foi possível carregar o player. Abra a publicação original.</p>}
+            <a className="text-link" href={selectedVideo.url} target="_blank" rel="noreferrer">Abrir publicação original no TikTok <ArrowUpRight size={15} /></a>
+          </section>
+        </div>
+      )}
+      {showBackToTop && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Voltar ao topo">↑</button>}
     </>
   );
 }
