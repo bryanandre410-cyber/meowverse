@@ -55,13 +55,7 @@ const gallery = [
 
 const filters = ["Todos", "Cosplays", "Momentos"];
 const characterFilters = ["Todos", ...new Set(characterCards.map(character => character.anime))];
-const journalPosts = [
-  { date: "15 DEZ 2026", type: "COSPLAY", title: "Um novo personagem entra no universo", text: "Um espaço para acompanhar referências, preparação e detalhes de novas caracterizações.", detail: "O arquivo de personagens reúne os cosplays publicados e as referências confirmadas. Quando houver novas informações e imagens autorizadas, elas serão adicionadas aqui.", cover: "cover-pink" },
-  { date: "08 DEZ 2026", type: "BASTIDORES", title: "Da ideia ao figurino", text: "Uma visão geral das etapas de preparação de um cosplay.", detail: "Pesquisa visual, escolha de materiais, ajustes, maquiagem e fotografia fazem parte do processo de trazer uma caracterização à vida.", cover: "cover-purple" },
-  { date: "01 DEZ 2026", type: "COMUNIDADE", title: "A comunidade ganha seu próprio espaço", text: "Mensagens, fan arts moderadas e participação dos visitantes.", detail: "A comunidade permite trocar mensagens e enviar fan arts. Todo desenho enviado fica privado até ser revisado e aprovado pela administração.", cover: "cover-teal" }
-];
 const pollOptions = ["Cosplay 01", "Cosplay 02", "Cosplay 03"];
-const journalCategories = ["Todas", "COSPLAY", "BASTIDORES", "COMUNIDADE"];
 const quizQuestion = {
   prompt: "Qual elemento é essencial para uma fan art aparecer no mural?",
   options: ["Receber aprovação da Meow", "Ter muitos votos", "Ser publicada no TikTok"],
@@ -209,8 +203,6 @@ export default function App() {
   const [contactWebsite, setContactWebsite] = useState("");
   const [contactStatus, setContactStatus] = useState("");
   const [sendingContact, setSendingContact] = useState(false);
-  const [journalCategory, setJournalCategory] = useState("Todas");
-  const [selectedPost, setSelectedPost] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("meow-gallery-favorites") || "[]");
@@ -308,11 +300,10 @@ export default function App() {
 
   useEffect(() => {
     // Support Escape and arrow-key navigation in media and article dialogs.
-    if (!selected && !selectedPost) return undefined;
+    if (!selected) return undefined;
     const handleKeyDown = event => {
       if (event.key === "Escape") {
         setSelected(null);
-        setSelectedPost(null);
       }
       if (!selected) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -324,7 +315,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selected, selectedPost, visibleGallery]);
+  }, [selected, visibleGallery]);
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 500);
@@ -334,13 +325,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (currentView === "journal") {
+      window.location.replace("?view=inicio");
+    }
+  }, [currentView]);
+
+  useEffect(() => {
     const pageTitles = {
       inicio: "Início",
       galeria: "Galeria",
       personagens: selectedCharacter?.name || "Personagens",
       videos: "Vídeos",
       bastidores: "Bastidores",
-      journal: "Novidades",
       comunidade: "Chat Fan",
       contato: "Contato",
       doar: "Apoiar cosplay",
@@ -583,9 +579,6 @@ export default function App() {
     setQuizResult(quizChoice === quizQuestion.answer ? "Correto! Fan arts aparecem somente depois da aprovação." : "Ainda não. Tente novamente!");
   };
 
-  const visibleJournalPosts = journalCategory === "Todas"
-    ? journalPosts
-    : journalPosts.filter(post => post.type === journalCategory);
   const pendingAdminFanarts = adminFanarts.filter(item => item.status === "pending").length;
 
   const selectedIndex = selected ? visibleGallery.findIndex(item => item.id === selected.id) : -1;
@@ -620,7 +613,7 @@ export default function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Journal", "journal"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Bastidores", "bastidores"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
             <a key={view} href={`?view=${view}`} onClick={closeMenu} aria-current={currentView === view ? "page" : undefined}>{label}</a>
           ))}
           <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
@@ -695,19 +688,6 @@ export default function App() {
                   <small>{character.anime}</small>
                   <span className="home-character-open">Abrir ficha <ArrowUpRight size={14} /></span>
                 </a>
-              ))}
-            </div>
-          </section>
-          <section className="section-shell home-journal">
-            <div className="section-heading reveal">
-              <div><span className="eyebrow">MEOW JOURNAL / ATUALIZAÇÕES</span><h2>Do universo<span>.</span></h2></div>
-              <a className="text-link" href="?view=journal">Todas as novidades <ArrowUpRight size={16} /></a>
-            </div>
-            <div className="journal-preview-grid">
-              {journalPosts.slice(0, 2).map(post => (
-                <button className={`journal-preview glass-panel ${post.cover} reveal`} key={post.title} onClick={() => setSelectedPost(post)}>
-                  <small>{post.type} · {post.date}</small><strong>{post.title}</strong><span>Ler mais <ArrowUpRight size={15} /></span>
-                </button>
               ))}
             </div>
           </section>
@@ -824,31 +804,8 @@ export default function App() {
           </section>
           <section className="exclusive-banner glass-panel reveal">
             <LockKeyhole size={22} />
-            <div><strong>Arquivo exclusivo</strong><p>Área reservada para conteúdos especiais. Novidades serão anunciadas no Journal.</p></div>
-            <a className="text-link" href="?view=journal">Acompanhar <ArrowUpRight size={15} /></a>
+            <div><strong>Arquivo exclusivo</strong><p>Área reservada para conteúdos especiais e novidades do projeto.</p></div>
           </section>
-        </section>}
-
-        {/* Journal filters locally curated posts and opens each article in a dialog. */}
-        {currentView === "journal" && <section className="section-shell journal-section">
-          <div className="section-heading reveal">
-            <div><span className="eyebrow">06 / MEOW JOURNAL</span><h2>Novidades<span>.</span></h2></div>
-            <p>Projetos, eventos e atualizações do universo MEOW.</p>
-          </div>
-          <div className="journal-filters" role="group" aria-label="Filtrar novidades">
-            {journalCategories.map(category => (
-              <button className={journalCategory === category ? "filter active" : "filter"} onClick={() => setJournalCategory(category)} key={category}>{category}</button>
-            ))}
-          </div>
-          <div className="journal-list">
-            {visibleJournalPosts.map(post => (
-              <article className={`journal-card reveal ${post.cover}`} key={post.title}>
-                <div className="journal-cover" aria-hidden="true"><span>✦</span></div>
-                <div className="journal-meta"><span>{post.date}</span><small>{post.type}</small></div>
-                <div className="journal-content"><h3>{post.title}</h3><p>{post.text}</p><button className="text-link" onClick={() => setSelectedPost(post)}>Ler mais <ArrowUpRight size={16} /></button></div>
-              </article>
-            ))}
-          </div>
         </section>}
 
         {/* Community page: messages, fan art submissions, poll, and approved art. */}
@@ -1164,17 +1121,6 @@ export default function App() {
               <small>{selected.credit || "Crédito não informado."}</small>
             </div>
           </div>
-        </div>
-      )}
-      {selectedPost && (
-        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedPost(null)}>
-          <article className={`journal-detail-modal ${selectedPost.cover}`} role="dialog" aria-modal="true" aria-labelledby="journal-detail-title" onClick={event => event.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedPost(null)} aria-label="Fechar"><X /></button>
-            <span className="eyebrow">{selectedPost.type} / {selectedPost.date}</span>
-            <h2 id="journal-detail-title">{selectedPost.title}</h2>
-            <p>{selectedPost.detail}</p>
-            <a className="text-link" href="?view=journal" onClick={() => setSelectedPost(null)}>Voltar ao Journal <ArrowUpRight size={16} /></a>
-          </article>
         </div>
       )}
       {showBackToTop && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Voltar ao topo">↑</button>}
