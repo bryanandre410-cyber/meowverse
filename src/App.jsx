@@ -42,6 +42,31 @@ const videoCards = [
     title: "Cosplay 06",
     label: "VÍDEO 06",
     url: "https://www.tiktok.com/@miumiu__cat/video/7704897125229858068?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 07",
+    label: "VÍDEO 07",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7406878659899936006?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 08",
+    label: "VÍDEO 08",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7715289250643627285?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 09",
+    label: "VÍDEO 09",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7707442626420641045?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 10",
+    label: "VÍDEO 10",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7703772534830828821?is_from_webapp=1&sender_device=pc"
+  },
+  {
+    title: "Cosplay 11",
+    label: "VÍDEO 11",
+    url: "https://www.tiktok.com/@miumiu__cat/video/7701130183998213428?is_from_webapp=1&sender_device=pc"
   }
 ];
 
