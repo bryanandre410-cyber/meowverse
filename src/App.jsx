@@ -264,13 +264,6 @@ export default function App() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  const navigateCharacter = characterSlug => {
-    const nextSearch = `?view=personagens&personagem=${characterSlug}`;
-    window.history.pushState({}, "", nextSearch);
-    setLocationSearch(nextSearch);
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
-
   useEffect(() => {
     const handlePopState = () => setLocationSearch(window.location.search);
     window.addEventListener("popstate", handlePopState);
@@ -860,15 +853,14 @@ export default function App() {
                     <span>Outros personagens</span>
                     <div>
                       {characterCards.filter(character => character.slug !== selectedCharacter.slug).map(character => (
-                        <button
-                          type="button"
-                          onClick={() => navigateCharacter(character.slug)}
+                        <a
+                          href={`?view=personagens&personagem=${character.slug}`}
                           key={character.slug}
                           title={`Abrir ${character.name}`}
                         >
                           <img src={character.image} alt="" loading="lazy" />
                           <strong>{character.name}</strong>
-                        </button>
+                        </a>
                       ))}
                     </div>
                   </div>

@@ -1197,8 +1197,7 @@ button:active:not(:disabled),
   gap: 8px;
 }
 
-.character-topic-nav a,
-.character-topic-nav button {
+.character-topic-nav a {
   display: grid;
   grid-template-rows: 86px auto;
   overflow: hidden;
