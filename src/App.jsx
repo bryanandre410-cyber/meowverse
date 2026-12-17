@@ -10,7 +10,9 @@ const PAYMENT_URL = "";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
   { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1 },
-  { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 }
+  { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 },
+  { slug: "sunna", name: "sunna", source: "Cosplay", anime: "Cosplay", role: "Cosplay de Sunna", accent: "purple", image: "/images/sunna.png", galleryId: 6 },
+  { slug: "hatsune-miku", name: "Hatsune Miku", source: "Hatsune Miku", anime: "Hatsune Miku", role: "Cosplay de Hatsune Miku", accent: "teal", image: "/images/hatsune-miku.png", galleryId: 7 }
 ];
 const videoCards = [
   {
