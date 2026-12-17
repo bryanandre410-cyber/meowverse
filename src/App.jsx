@@ -28,6 +28,7 @@ const videoCards = [
   {
     title: "Cosplay 03",
     label: "VÍDEO 03",
+    cover: "/images/video-03-cover.png",
     url: "https://www.tiktok.com/@miumiu__cat/video/7718201377167576340?is_from_webapp=1&sender_device=pc"
   },
   {
