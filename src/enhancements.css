@@ -1129,6 +1129,26 @@ button:active:not(:disabled),
   box-shadow: 0 28px 85px #0008, 0 0 45px #8b35ff20;
 }
 
+.character-detail-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.character-detail-images img {
+  width: 100%;
+  max-height: 330px;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 28px 85px #0008, 0 0 45px #8b35ff20;
+}
+
+.character-detail-images img:first-child {
+  grid-column: 1 / -1;
+  max-height: 520px;
+}
+
 .character-detail-grid h1 {
   margin: 20px 0;
   font: 700 clamp(42px, 7vw, 78px)/.98 'Space Grotesk', sans-serif;

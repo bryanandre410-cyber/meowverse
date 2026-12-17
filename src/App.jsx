@@ -9,7 +9,7 @@ const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const PAYMENT_URL = "";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
-  { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1 },
+  { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1, images: ["/images/krul-tepes.webp", "/images/krul-tepes-02.png", "/images/krul-tepes-03.png"] },
   { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 },
   { slug: "sunna", name: "sunna", source: "Cosplay", anime: "Cosplay", role: "Cosplay de Sunna", accent: "purple", image: "/images/sunna.png", galleryId: 6 },
   { slug: "hatsune-miku", name: "Hatsune Miku", source: "Hatsune Miku", anime: "Hatsune Miku", role: "Cosplay de Hatsune Miku", accent: "teal", image: "/images/video-02-cover.png", galleryId: 7 },
@@ -90,7 +90,9 @@ const gallery = [
   { id: 4, title: "Foto de perfil", category: "Momentos", image: "/images/hero.jpg", note: "Retrato usado na apresentação do MEOW.UNIVERSE.", credit: "Imagem de perfil enviada para o site." },
   { id: 5, title: "Meow Gótica", category: "Cosplays", image: "/images/meow-gotica.png", note: "Registro da Meow caracterizada com estética gótica.", credit: "Imagem enviada para a galeria." },
   { id: 6, title: "sunna", category: "Cosplays", image: "/images/sunna.png", note: "Cosplay de Sunna.", credit: "Imagem enviada para a galeria." },
-  { id: 7, title: "Hatsune Miku", category: "Cosplays", image: "/images/hatsune-miku.png", note: "Cosplay de Hatsune Miku.", credit: "Imagem enviada para a galeria." }
+  { id: 7, title: "Hatsune Miku", category: "Cosplays", image: "/images/hatsune-miku.png", note: "Cosplay de Hatsune Miku.", credit: "Imagem enviada para a galeria." },
+  { id: 8, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes-02.png", note: "Segundo registro da Meow como Krul Tepes.", credit: "Imagem enviada para a galeria." },
+  { id: 9, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes-03.png", note: "Terceiro registro da Meow como Krul Tepes.", credit: "Imagem enviada para a galeria." }
 ];
 
 const filters = ["Todos", "Cosplays", "Momentos"];
@@ -823,7 +825,15 @@ export default function App() {
             <article className="character-detail">
               <a className="text-link" href="?view=personagens">← Todas as fichas</a>
               <div className="character-detail-grid">
-                <img src={selectedCharacter.image} alt={`Cosplay de ${selectedCharacter.name}`} />
+                {selectedCharacter.images ? (
+                  <div className="character-detail-images">
+                    {selectedCharacter.images.map((image, index) => (
+                      <img src={image} alt={`Cosplay de ${selectedCharacter.name} ${index + 1}`} key={image} />
+                    ))}
+                  </div>
+                ) : (
+                  <img src={selectedCharacter.image} alt={`Cosplay de ${selectedCharacter.name}`} />
+                )}
                 <div>
                   <span className="eyebrow">{selectedCharacter.anime.toUpperCase()} / COSPLAY</span>
                   <h1>{selectedCharacter.name}<span>.</span></h1>
