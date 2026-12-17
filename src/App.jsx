@@ -96,7 +96,7 @@ const gallery = [
 ];
 
 const filters = ["Todos", "Cosplays", "Momentos"];
-const characterFilters = ["Todos", ...new Set(characterCards.map(character => character.anime))];
+const characterFilters = ["Todos"];
 const pollOptions = ["Cosplay 01", "Cosplay 02", "Cosplay 03"];
 const quizQuestion = {
   prompt: "Qual elemento é essencial para uma fan art aparecer no mural?",
