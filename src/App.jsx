@@ -194,8 +194,8 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
   const [donationMessage, setDonationMessage] = useState("");
-  const [routeRevision, setRouteRevision] = useState(0);
-  const pageParams = new URLSearchParams(window.location.search);
+  const [locationSearch, setLocationSearch] = useState(window.location.search);
+  const pageParams = new URLSearchParams(locationSearch);
   const currentView = pageParams.get("view") || "inicio";
   const selectedCharacter = characterCards.find(character => character.slug === pageParams.get("personagem"));
   const [loading, setLoading] = useState(true);
@@ -265,13 +265,14 @@ export default function App() {
   const closeMenu = () => setMenuOpen(false);
 
   const navigateCharacter = characterSlug => {
-    window.history.pushState({}, "", `?view=personagens&personagem=${characterSlug}`);
-    setRouteRevision(revision => revision + 1);
+    const nextSearch = `?view=personagens&personagem=${characterSlug}`;
+    window.history.pushState({}, "", nextSearch);
+    setLocationSearch(nextSearch);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   useEffect(() => {
-    const handlePopState = () => setRouteRevision(revision => revision + 1);
+    const handlePopState = () => setLocationSearch(window.location.search);
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -740,7 +741,7 @@ export default function App() {
       </header>
 
       {/* Each view is a separate page selected by the ?view= query parameter. */}
-      <main key={`${currentView}-${pageParams.get("personagem") || ""}-${routeRevision}`} className="page-transition">
+      <main key={`${currentView}-${pageParams.get("personagem") || ""}-${locationSearch}`} className="page-transition">
         {/* Home: hero, community overview, featured characters, and recent posts. */}
         {currentView === "inicio" && <section className="hero section-shell" id="inicio">
           <div className="hero-copy reveal">
