@@ -146,6 +146,9 @@ async function createDatabaseSchema() {
         created_at TIMESTAMPTZ NOT NULL
       )
     `);
+    await database.query("ALTER TABLE videos ADD COLUMN IF NOT EXISTS cover_url TEXT");
+    await database.query("ALTER TABLE videos ADD COLUMN IF NOT EXISTS cover_data BYTEA");
+    await database.query("ALTER TABLE videos ADD COLUMN IF NOT EXISTS cover_type VARCHAR(80)");
     return;
   }
 
@@ -221,6 +224,10 @@ async function createDatabaseSchema() {
       PRIMARY KEY (id)
     ) ENGINE=InnoDB
   `);
+  const [videoColumns] = await database.query("SHOW COLUMNS FROM videos");
+  const videoColumnNames = new Set(videoColumns.map(column => column.Field));
+  if (!videoColumnNames.has("cover_url")) await database.query("ALTER TABLE videos ADD COLUMN cover_url TEXT");
+  if (!videoColumnNames.has("cover_filename")) await database.query("ALTER TABLE videos ADD COLUMN cover_filename VARCHAR(255)");
 }
 
 let databaseInitialization;

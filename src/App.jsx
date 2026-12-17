@@ -838,7 +838,9 @@ export default function App() {
                   <span className="eyebrow">{selectedCharacter.anime.toUpperCase()} / COSPLAY</span>
                   <h1>{selectedCharacter.name}<span>.</span></h1>
                   <p>{selectedCharacter.role}. Personagem de <strong>{selectedCharacter.anime}</strong>.</p>
-                  <a className="button button-primary" href={`?view=galeria&foto=${selectedCharacter.galleryId}`}>Ver fotos na galeria <ArrowUpRight size={16} /></a>
+                  {selectedCharacter.galleryId && (
+                    <a className="button button-primary" href={`?view=galeria&foto=${selectedCharacter.galleryId}`}>Ver fotos na galeria <ArrowUpRight size={16} /></a>
+                  )}
                   <a className="text-link" href={TIKTOK_URL} target="_blank" rel="noreferrer">Mais referências no TikTok <ArrowUpRight size={15} /></a>
                 </div>
               </div>
@@ -873,7 +875,7 @@ export default function App() {
           </div>
           <div className="video-grid">
             {visibleVideoCards.map(video => (
-              <article className="video-card reveal" key={video.title}>
+              <article className="video-card reveal" key={video.url}>
                 <a className="video-link" href={video.url} target="_blank" rel="noreferrer" aria-label={`Abrir ${video.title} no TikTok`}>
                   {video.cover && <img className="video-cover" src={video.cover} alt={`Capa do ${video.title}`} loading="lazy" />}
                   <span className="video-card-copy"><small>{video.label}</small><strong>{video.title}</strong><span>TikTok original <ArrowUpRight size={14} /></span></span>
