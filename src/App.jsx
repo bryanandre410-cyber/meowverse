@@ -204,6 +204,13 @@ export default function App() {
   const [adminMessages, setAdminMessages] = useState([]);
   const [adminContacts, setAdminContacts] = useState([]);
   const [adminStatus, setAdminStatus] = useState("");
+  const [adminVideos, setAdminVideos] = useState([]);
+  const [videoTitle, setVideoTitle] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [videoCoverUrl, setVideoCoverUrl] = useState("");
+  const [videoCoverFile, setVideoCoverFile] = useState(null);
+  const [savingVideo, setSavingVideo] = useState(false);
+  const [databaseVideos, setDatabaseVideos] = useState([]);
   // Poll state is persisted locally where needed to prevent repeat votes.
   const [pollVotes, setPollVotes] = useState({ "Cosplay 01": 0, "Cosplay 02": 0, "Cosplay 03": 0 });
   const [selectedPoll, setSelectedPoll] = useState("");
@@ -285,17 +292,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    api("/api/videos").then(setDatabaseVideos).catch(() => setDatabaseVideos([]));
+  }, []);
+
+  useEffect(() => {
     // Fetch moderation queues only after an admin is signed in on the admin page.
     if (!adminToken || currentView !== "admin") return;
     const headers = { Authorization: `Bearer ${adminToken}` };
     Promise.all([
       api("/api/admin/fanarts", { headers }),
       api("/api/admin/messages", { headers }),
-      api("/api/admin/contacts", { headers })
-    ]).then(([nextFanarts, nextMessages, nextContacts]) => {
+      api("/api/admin/contacts", { headers }),
+      api("/api/admin/videos", { headers })
+    ]).then(([nextFanarts, nextMessages, nextContacts, nextVideos]) => {
       setAdminFanarts(nextFanarts);
       setAdminMessages(nextMessages);
       setAdminContacts(nextContacts);
+      setAdminVideos(nextVideos);
     }).catch(error => {
       setAdminStatus(error.message);
       setAdminToken("");
@@ -559,6 +572,51 @@ export default function App() {
     }
   };
 
+  const submitVideo = async event => {
+    event.preventDefault();
+    setSavingVideo(true);
+    setAdminStatus("");
+    try {
+      const formData = new FormData();
+      formData.append("title", videoTitle);
+      formData.append("url", videoUrl);
+      formData.append("coverUrl", videoCoverUrl);
+      if (videoCoverFile) formData.append("cover", videoCoverFile);
+      await api("/api/admin/videos", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${adminToken}` },
+        body: formData
+      });
+      setVideoTitle("");
+      setVideoUrl("");
+      setVideoCoverUrl("");
+      setVideoCoverFile(null);
+      event.currentTarget.reset();
+      setAdminVideos(await api("/api/admin/videos", { headers: { Authorization: `Bearer ${adminToken}` } }));
+      setDatabaseVideos(await api("/api/videos"));
+      setAdminStatus("Vídeo cadastrado.");
+    } catch (error) {
+      setAdminStatus(error.message);
+    } finally {
+      setSavingVideo(false);
+    }
+  };
+
+  const deleteVideo = async video => {
+    if (!window.confirm(`Excluir o vídeo ${video.title}?`)) return;
+    try {
+      await api(`/api/admin/videos/${video.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      setAdminVideos(previous => previous.filter(item => item.id !== video.id));
+      setDatabaseVideos(await api("/api/videos"));
+      setAdminStatus("Vídeo excluído.");
+    } catch (error) {
+      setAdminStatus(error.message);
+    }
+  };
+
   const submitVote = async event => {
     event.preventDefault();
     if (!selectedPoll || hasVoted) return;
@@ -600,6 +658,18 @@ export default function App() {
   };
 
   const pendingAdminFanarts = adminFanarts.filter(item => item.status === "pending").length;
+  const staticVideoUrls = new Set(videoCards.map(video => video.url));
+  const visibleVideoCards = [
+    ...videoCards,
+    ...databaseVideos
+      .filter(video => !staticVideoUrls.has(video.url))
+      .map((video, index) => ({
+        title: video.title,
+        label: `VÍDEO ${videoCards.length + index + 1}`,
+        url: video.url,
+        cover: video.cover
+      }))
+  ];
 
   const selectedIndex = selected ? visibleGallery.findIndex(item => item.id === selected.id) : -1;
   const moveLightbox = direction => {
@@ -780,7 +850,7 @@ export default function App() {
             <p>Veja as publicações diretamente na plataforma original.</p>
           </div>
           <div className="video-grid">
-            {videoCards.map(video => (
+            {visibleVideoCards.map(video => (
               <article className="video-card reveal" key={video.title}>
                 <a className="video-link" href={video.url} target="_blank" rel="noreferrer" aria-label={`Abrir ${video.title} no TikTok`}>
                   {video.cover && <img className="video-cover" src={video.cover} alt={`Capa do ${video.title}`} loading="lazy" />}
@@ -955,6 +1025,24 @@ export default function App() {
           ) : (
             <div className="admin-content">
               <div className="admin-toolbar"><span>{pendingAdminFanarts} fan arts aguardando · {adminMessages.length} mensagens · {adminContacts.length} contatos</span><button onClick={() => { setAdminToken(""); localStorage.removeItem("meow-admin-token"); }}>Sair</button></div>
+              <section className="admin-videos-section">
+                <h3>Vídeos do TikTok</h3>
+                <form className="admin-video-form" onSubmit={submitVideo}>
+                  <label>Título do vídeo<input value={videoTitle} onChange={event => setVideoTitle(event.target.value)} maxLength={80} required /></label>
+                  <label>Link do TikTok<input type="url" value={videoUrl} onChange={event => setVideoUrl(event.target.value)} required /></label>
+                  <label>URL da capa (opcional)<input type="url" value={videoCoverUrl} onChange={event => setVideoCoverUrl(event.target.value)} /></label>
+                  <label>Ou enviar capa<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setVideoCoverFile(event.target.files?.[0] || null)} /></label>
+                  <button className="button button-primary" type="submit" disabled={savingVideo}>
+                    {savingVideo ? "Salvando..." : "Adicionar vídeo"}
+                  </button>
+                </form>
+                {adminVideos.length ? adminVideos.map(video => (
+                  <article className="admin-message-card" key={video.id}>
+                    <div><strong>{video.title}</strong><a href={video.url} target="_blank" rel="noreferrer">{video.url}</a></div>
+                    <button className="delete-action" onClick={() => deleteVideo(video)}><Trash2 size={16} /><span>Excluir</span></button>
+                  </article>
+                )) : <p className="empty-message">Nenhum vídeo cadastrado pelo painel.</p>}
+              </section>
               <section className="admin-moderation-section">
                 <h3>Fotos e fan arts</h3>
                 {adminFanarts.length ? adminFanarts.map(fanart => (
