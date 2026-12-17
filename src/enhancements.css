@@ -1176,6 +1176,50 @@ button:active:not(:disabled),
   width: fit-content;
 }
 
+.character-topic-nav {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff1c;
+}
+
+.character-topic-nav > span {
+  color: var(--muted);
+  font: 8px 'DM Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.character-topic-nav > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.character-topic-nav a {
+  display: grid;
+  grid-template-rows: 86px auto;
+  overflow: hidden;
+  border: 1px solid #ffffff1c;
+  border-radius: 7px;
+  background: #171320;
+  color: #fff;
+  text-decoration: none;
+}
+
+.character-topic-nav img {
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+}
+
+.character-topic-nav strong {
+  padding: 8px;
+  font: 600 9px 'Space Grotesk', sans-serif;
+  text-align: center;
+}
+
 .video-card {
   position: relative;
   min-height: 150px;

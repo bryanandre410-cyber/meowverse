@@ -842,6 +842,21 @@ export default function App() {
                     <a className="button button-primary" href={`?view=galeria&foto=${selectedCharacter.galleryId}`}>Ver fotos na galeria <ArrowUpRight size={16} /></a>
                   )}
                   <a className="text-link" href={TIKTOK_URL} target="_blank" rel="noreferrer">Mais referências no TikTok <ArrowUpRight size={15} /></a>
+                  <div className="character-topic-nav" aria-label="Trocar personagem">
+                    <span>Outros personagens</span>
+                    <div>
+                      {characterCards.filter(character => character.slug !== selectedCharacter.slug).map(character => (
+                        <a
+                          href={`?view=personagens&personagem=${character.slug}`}
+                          key={character.slug}
+                          title={`Abrir ${character.name}`}
+                        >
+                          <img src={character.image} alt="" loading="lazy" />
+                          <strong>{character.name}</strong>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </article>
