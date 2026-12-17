@@ -83,7 +83,9 @@ const gallery = [
   { id: 2, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-01.jpg", note: "Versão natalina da personagem Reze.", credit: "Imagem enviada para a galeria." },
   { id: 3, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-02.jpg", note: "Detalhes do cosplay natalino de Reze.", credit: "Imagem enviada para a galeria." },
   { id: 4, title: "Foto de perfil", category: "Momentos", image: "/images/hero.jpg", note: "Retrato usado na apresentação do MEOW.UNIVERSE.", credit: "Imagem de perfil enviada para o site." },
-  { id: 5, title: "Meow Gótica", category: "Cosplays", image: "/images/meow-gotica.png", note: "Registro da Meow caracterizada com estética gótica.", credit: "Imagem enviada para a galeria." }
+  { id: 5, title: "Meow Gótica", category: "Cosplays", image: "/images/meow-gotica.png", note: "Registro da Meow caracterizada com estética gótica.", credit: "Imagem enviada para a galeria." },
+  { id: 6, title: "sunna", category: "Cosplays", image: "/images/sunna.png", note: "Cosplay de Sunna.", credit: "Imagem enviada para a galeria." },
+  { id: 7, title: "Hatsune Miku", category: "Cosplays", image: "/images/hatsune-miku.png", note: "Cosplay de Hatsune Miku.", credit: "Imagem enviada para a galeria." }
 ];
 
 const filters = ["Todos", "Cosplays", "Momentos"];
