@@ -6,6 +6,7 @@ import {
 
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
+const YUROI_TIKTOK_URL = "https://www.tiktok.com/@yuroi_yrn21";
 const PAYMENT_URL = "";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
@@ -15,7 +16,9 @@ const characterCards = [
   { slug: "hatsune-miku", name: "Hatsune Miku", source: "Hatsune Miku", anime: "Hatsune Miku", role: "Cosplay de Hatsune Miku", accent: "teal", image: "/images/video-02-cover.png", galleryId: 7 },
   { slug: "toga", name: "Toga", source: "My Hero Academia", anime: "My Hero Academia", role: "Cosplay de Toga", accent: "pink", image: "/images/video-07-cover.png", galleryId: null },
   { slug: "misa-amane", name: "Misa Amane", source: "Death Note", anime: "Death Note", role: "Cosplay de Misa Amane", accent: "purple", image: "/images/video-08-cover.png", galleryId: null },
-  { slug: "meow-gotica", name: "Meow Gótica", source: "Cosplay", anime: "Cosplay", role: "Cosplay gótico", accent: "pink", image: "/images/meow-gotica.png", galleryId: 5 }
+  { slug: "meow-gotica", name: "Meow Gótica", source: "Cosplay", anime: "Cosplay", role: "Cosplay gótico", accent: "pink", image: "/images/meow-gotica.png", galleryId: 5 },
+  { slug: "meow-kawai", name: "Meow Kawai", source: "Cosplay", anime: "Cosplay", role: "Cosplay kawai", accent: "teal", image: "/images/meow-kawai.jpg", galleryId: null },
+  { slug: "meow-cat", name: "Meow Cat", source: "Cosplay", anime: "Cosplay", role: "Cosplay de gatinha", accent: "purple", image: "/images/meow-cat.jpg", galleryId: null }
 ];
 const videoCards = [
   {
@@ -69,16 +72,19 @@ const videoCards = [
   {
     title: "Cosplay 09",
     label: "VÍDEO 09",
+    cover: "/images/video-09-cover.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7707442626420641045?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 10",
     label: "VÍDEO 10",
+    cover: "/images/video-10-cover.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7703772534830828821?is_from_webapp=1&sender_device=pc"
   },
   {
     title: "Cosplay 11",
     label: "VÍDEO 11",
+    cover: "/images/video-11-cover.jpg",
     url: "https://www.tiktok.com/@miumiu__cat/video/7701130183998213428?is_from_webapp=1&sender_device=pc"
   }
 ];
@@ -97,7 +103,17 @@ const gallery = [
 
 const filters = ["Todos", "Cosplays", "Momentos"];
 const characterFilters = ["Todos"];
-const pollOptions = ["Cosplay 01", "Cosplay 02", "Cosplay 03"];
+const pollOptions = [
+  "Krul Tepes",
+  "Reze",
+  "Sunna",
+  "Hatsune Miku",
+  "Toga",
+  "Misa Amane",
+  "Meow Gótica",
+  "Meow Kawai",
+  "Meow Cat"
+];
 const quizQuestion = {
   prompt: "Qual elemento é essencial para uma fan art aparecer no mural?",
   options: ["Receber aprovação da Meow", "Ter muitos votos", "Ser publicada no TikTok"],
@@ -227,7 +243,7 @@ export default function App() {
   const [savingVideo, setSavingVideo] = useState(false);
   const [databaseVideos, setDatabaseVideos] = useState([]);
   // Poll state is persisted locally where needed to prevent repeat votes.
-  const [pollVotes, setPollVotes] = useState({ "Cosplay 01": 0, "Cosplay 02": 0, "Cosplay 03": 0 });
+  const [pollVotes, setPollVotes] = useState(() => Object.fromEntries(pollOptions.map(option => [option, 0])));
   const [selectedPoll, setSelectedPoll] = useState("");
   const [pollStatus, setPollStatus] = useState("");
   const [sendingVote, setSendingVote] = useState(false);
@@ -392,7 +408,6 @@ export default function App() {
       personagens: selectedCharacter?.name || "Personagens",
       videos: "Vídeos",
       comunidade: "Chat Fan",
-      contato: "Contato",
       doar: "Apoiar cosplay",
       sobre: "Sobre",
       creditos: "Créditos",
@@ -724,7 +739,7 @@ export default function App() {
           {menuOpen ? <X /> : <Menu />}
         </button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Contato", "contato"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
+          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
             <a key={view} href={`?view=${view}`} onClick={closeMenu} aria-current={currentView === view ? "page" : undefined}>{label}</a>
           ))}
           <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
@@ -994,13 +1009,17 @@ export default function App() {
               <form className="community-panel poll-panel reveal" onSubmit={submitVote}>
                 <span className="panel-label">ENQUETE DA SEMANA</span>
                 <h3>Qual cosplay você mais gosta?</h3>
-                {pollOptions.map(option => (
-                  <label className="poll-option" key={option}>
-                    <input type="radio" name="cosplay" value={option} checked={selectedPoll === option} onChange={() => setSelectedPoll(option)} />
-                    <span>{option}</span><b>{pollVotes[option]} votos</b>
-                    <span className="poll-progress"><i style={{ width: `${Object.values(pollVotes).reduce((total, count) => total + count, 0) ? pollVotes[option] / Object.values(pollVotes).reduce((total, count) => total + count, 0) * 100 : 0}%` }} /></span>
-                  </label>
-                ))}
+                {pollOptions.map(option => {
+                  const count = pollVotes[option] || 0;
+                  const totalVotes = pollOptions.reduce((total, item) => total + (pollVotes[item] || 0), 0);
+                  return (
+                    <label className="poll-option" key={option}>
+                      <input type="radio" name="cosplay" value={option} checked={selectedPoll === option} onChange={() => setSelectedPoll(option)} />
+                      <span>{option}</span><b>{count} votos</b>
+                      <span className="poll-progress"><i style={{ width: `${totalVotes ? (count / totalVotes) * 100 : 0}%` }} /></span>
+                    </label>
+                  );
+                })}
                 <button className="button button-primary" type="submit" disabled={!selectedPoll || hasVoted || sendingVote}>
                   {sendingVote ? <><LoaderCircle className="loading-icon" size={16} /> Enviando...</> : <>{hasVoted ? "Voto registrado" : "Votar"} <Heart size={16} /></>}
                 </button>
@@ -1027,32 +1046,6 @@ export default function App() {
               </div>
             </div>
           )}
-        </section>}
-
-        {currentView === "contato" && <section className="section-shell content-section contact-section">
-          <div className="section-heading reveal">
-            <div><span className="eyebrow">08 / FALE COM A GENTE</span><h2>Contato<span>.</span></h2></div>
-            <p>Envie uma mensagem privada para a administração do MEOW.UNIVERSE.</p>
-          </div>
-          <form className="contact-form glass-panel reveal" onSubmit={submitContact}>
-            <input className="form-trap" name="website" value={contactWebsite} onChange={event => setContactWebsite(event.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
-            <label>Seu nome
-              <input value={contactName} onChange={event => setContactName(event.target.value)} maxLength={60} autoComplete="name" required />
-            </label>
-            <label>Seu e-mail
-              <input type="email" value={contactEmail} onChange={event => setContactEmail(event.target.value)} maxLength={254} autoComplete="email" required />
-            </label>
-            <label>Mensagem
-              <textarea value={contactMessage} onChange={event => setContactMessage(event.target.value)} maxLength={2000} rows={6} required />
-            </label>
-            <div className="contact-submit-row">
-              <button className="button button-primary" type="submit" disabled={sendingContact}>
-                {sendingContact ? <><LoaderCircle className="loading-icon" size={16} /> Enviando...</> : <>Enviar mensagem <Send size={16} /></>}
-              </button>
-              <small>Sua mensagem será privada e ficará visível somente no painel administrativo.</small>
-            </div>
-            <Feedback message={contactStatus} />
-          </form>
         </section>}
 
         {/* Admin page: authenticate, review fan art, and remove content. */}
@@ -1202,7 +1195,7 @@ export default function App() {
             <p>Um espaço para reconhecer pessoas, referências e colaboradores do projeto.</p>
           </div>
           <div className="credits-grid">
-            <article className="credit-card reveal"><span>01</span><strong>Criação & cosplay</strong><p>Meow — personagem principal, criação e apresentação.</p></article>
+            <article className="credit-card reveal"><span>01</span><strong>Yuroi</strong><p>Créditos do projeto para <a className="credit-link" href={YUROI_TIKTOK_URL} target="_blank" rel="noopener noreferrer">@yuroi_yrn21 <ArrowUpRight size={14} /></a> no TikTok.</p></article>
             <article className="credit-card reveal"><span>02</span><strong>Conteúdo público</strong><p>Vídeos e imagens publicados com os respectivos créditos de origem.</p></article>
             <article className="credit-card reveal"><span>03</span><strong>Comunidade</strong><p>Fãs que acompanham, compartilham e ajudam a manter o universo vivo.</p></article>
           </div>
@@ -1216,11 +1209,10 @@ export default function App() {
           <p>Um universo de fã dedicado a Meow.</p>
           <div className="footer-links">
             <a className="footer-social" href={TIKTOK_URL} target="_blank" rel="noreferrer">TikTok @miumiu__cat <ArrowUpRight size={16} /></a>
-            <a href="?view=contato">Contato <ArrowUpRight size={14} /></a>
             <a href="?view=doar">Apoiar cosplay <Heart size={14} /></a>
           </div>
         </div>
-        <div className="section-shell footer-bottom"><span>© {new Date().getFullYear()} MEOW UNIVERSE</span><span>FAN-MADE WEBSITE · NÃO OFICIAL</span><a href="?view=inicio">VOLTAR AO INÍCIO ↑</a></div>
+        <div className="section-shell footer-bottom"><span>© {new Date().getFullYear()} MEOW UNIVERSE</span><span>FAN-MADE WEBSITE · NÃO OFICIAL</span><span className="footer-credit">CRÉDITOS: <a className="footer-credit-link" href={YUROI_TIKTOK_URL} target="_blank" rel="noopener noreferrer">YUROI (@yuroi_yrn21)</a></span><a href="?view=inicio">VOLTAR AO INÍCIO ↑</a></div>
       </footer>
 
       {/* Modal layers are rendered outside <main> so they cover the full viewport. */}
