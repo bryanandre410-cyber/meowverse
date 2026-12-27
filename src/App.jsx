@@ -7,7 +7,7 @@ import {
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const YUROI_TIKTOK_URL = "https://www.tiktok.com/@yuroi_yrn21";
-const PAYMENT_URL = "";
+const PAYMENT_URL = "https://nubank.com.br/cobrar/9fr5u/6b3073fb-afc1-4b94-8868-98888e89d094";
 const PIX_KEY = "41995247590";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
@@ -448,18 +448,18 @@ export default function App() {
     window.setTimeout(() => setPixCopied(false), 2500);
   };
 
-  // Validate a free-form donation amount before redirecting or copying the Pix key.
+  // Redirect directly to the configured Nubank donation link (or fall back to copying the Pix key).
   const handleDonation = event => {
     event.preventDefault();
     const amount = Number(donationAmount.replace(",", "."));
 
     if (PAYMENT_URL) {
-      if (!Number.isFinite(amount) || amount <= 0) {
-        setDonationMessage("Digite um valor válido maior que zero.");
-        return;
-      }
-      const separator = PAYMENT_URL.includes("?") ? "&" : "?";
-      window.location.href = `${PAYMENT_URL}${separator}amount=${amount.toFixed(2)}`;
+      setDonationMessage(
+        Number.isFinite(amount) && amount > 0
+          ? `Abrindo link do Nubank para doação de ${formatCurrency(amount)}...`
+          : "Abrindo link de doação no Nubank..."
+      );
+      window.location.href = PAYMENT_URL;
       return;
     }
 
@@ -1214,7 +1214,7 @@ export default function App() {
                 {PAYMENT_URL ? <>Enviar doação <ArrowUpRight size={17} /></> : <>{pixCopied ? "Chave Pix copiada!" : "Copiar chave Pix"} {pixCopied ? <Check size={17} /> : <Copy size={17} />}</>}
               </button>
               <p className="donation-message" id="donation-message" role="status">{donationMessage}</p>
-              <small>Pagamento via Pix · Você pode doar qualquer valor</small>
+              <small>Pagamento via Nubank ou Pix · Você pode doar qualquer valor</small>
             </form>
           </div>
         </section>}
