@@ -9,7 +9,6 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import mysql from "mysql2/promise";
 import 'dotenv/config';
-// Ou, se usar o nome .env.local especificamente:
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 
@@ -516,7 +515,13 @@ app.get("/api/fanarts", async (_request, response, next) => {
   }
 });
 
+// Ensure route :id parameters are positive integers before querying PostgreSQL BIGINT columns.
+function parsePositiveId(value) {
+  return /^\d+$/.test(String(value || "")) ? value : null;
+}
+
 async function sendFanartImage(id, response, next, approvedOnly) {
+  if (!parsePositiveId(id)) return sendError(response, 404, "Imagem não encontrada.");
   try {
     const visibility = approvedOnly ? " AND status = 'approved'" : "";
     const fields = usesPostgres
@@ -568,6 +573,7 @@ app.get("/api/videos", async (_request, response, next) => {
 });
 
 app.get("/api/videos/:id/cover", async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Capa não encontrada.");
   try {
     if (usesPostgres) {
       const [video] = await select(
@@ -659,6 +665,7 @@ app.get("/api/admin/videos", authenticateAdmin, async (_request, response, next)
 });
 
 app.delete("/api/admin/videos/:id", authenticateAdmin, async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Vídeo não encontrado.");
   try {
     if (!usesPostgres) {
       const [video] = await select("SELECT cover_filename FROM videos WHERE id = ?", [request.params.id]);
@@ -790,6 +797,7 @@ app.get("/api/admin/fanarts", authenticateAdmin, async (_request, response, next
 });
 
 app.patch("/api/admin/fanarts/:id", authenticateAdmin, async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Fan art não encontrada.");
   const status = request.body.status;
   if (!["approved", "rejected"].includes(status)) return sendError(response, 400, "Status inválido.");
   try {
@@ -802,6 +810,7 @@ app.patch("/api/admin/fanarts/:id", authenticateAdmin, async (request, response,
 });
 
 app.delete("/api/admin/fanarts/:id", authenticateAdmin, async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Fan art não encontrada.");
   try {
     const rows = await select("SELECT filename FROM fanarts WHERE id = ?", [request.params.id]);
     if (!rows.length) return sendError(response, 404, "Fan art não encontrada.");
@@ -828,6 +837,7 @@ app.get("/api/admin/messages", authenticateAdmin, async (_request, response, nex
 });
 
 app.delete("/api/admin/messages/:id", authenticateAdmin, async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Mensagem não encontrada.");
   try {
     const result = await updateRows("DELETE FROM messages WHERE id = ?", [request.params.id]);
     if (!result.affectedRows) return sendError(response, 404, "Mensagem não encontrada.");
@@ -849,6 +859,7 @@ app.get("/api/admin/contacts", authenticateAdmin, async (_request, response, nex
 });
 
 app.delete("/api/admin/contacts/:id", authenticateAdmin, async (request, response, next) => {
+  if (!parsePositiveId(request.params.id)) return sendError(response, 404, "Mensagem de contato não encontrada.");
   try {
     const result = await updateRows("DELETE FROM contact_messages WHERE id = ?", [request.params.id]);
     if (!result.affectedRows) return sendError(response, 404, "Mensagem de contato não encontrada.");

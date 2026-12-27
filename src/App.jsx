@@ -12,7 +12,7 @@ const donationPresets = [10, 25, 50, 100];
 const characterCards = [
   { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1, images: ["/images/krul-tepes.webp", "/images/krul-tepes-02.png", "/images/krul-tepes-03.png"] },
   { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 },
-  { slug: "sunna", name: "sunna", source: "Cosplay", anime: "Cosplay", role: "Cosplay de Sunna", accent: "purple", image: "/images/sunna.png", galleryId: 6 },
+  { slug: "sunna", name: "Sunna", source: "Cosplay", anime: "Cosplay", role: "Cosplay de Sunna", accent: "purple", image: "/images/sunna.png", galleryId: 6 },
   { slug: "hatsune-miku", name: "Hatsune Miku", source: "Hatsune Miku", anime: "Hatsune Miku", role: "Cosplay de Hatsune Miku", accent: "teal", image: "/images/video-02-cover.png", galleryId: 7 },
   { slug: "toga", name: "Toga", source: "My Hero Academia", anime: "My Hero Academia", role: "Cosplay de Toga", accent: "pink", image: "/images/video-07-cover.png", galleryId: null },
   { slug: "misa-amane", name: "Misa Amane", source: "Death Note", anime: "Death Note", role: "Cosplay de Misa Amane", accent: "purple", image: "/images/video-08-cover.png", galleryId: null },
@@ -95,7 +95,7 @@ const gallery = [
   { id: 3, title: "Reze Natalina", category: "Cosplays", image: "/images/reze-natalina-02.jpg", note: "Detalhes do cosplay natalino de Reze.", credit: "Imagem enviada para a galeria." },
   { id: 4, title: "Foto de perfil", category: "Momentos", image: "/images/hero.jpg", note: "Retrato usado na apresentação do MEOW.UNIVERSE.", credit: "Imagem de perfil enviada para o site." },
   { id: 5, title: "Meow Gótica", category: "Cosplays", image: "/images/meow-gotica.png", note: "Registro da Meow caracterizada com estética gótica.", credit: "Imagem enviada para a galeria." },
-  { id: 6, title: "sunna", category: "Cosplays", image: "/images/sunna.png", note: "Cosplay de Sunna.", credit: "Imagem enviada para a galeria." },
+  { id: 6, title: "Sunna", category: "Cosplays", image: "/images/sunna.png", note: "Cosplay de Sunna.", credit: "Imagem enviada para a galeria." },
   { id: 7, title: "Hatsune Miku", category: "Cosplays", image: "/images/hatsune-miku.png", note: "Cosplay de Hatsune Miku.", credit: "Imagem enviada para a galeria." },
   { id: 8, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes-02.png", note: "Segundo registro da Meow como Krul Tepes.", credit: "Imagem enviada para a galeria." },
   { id: 9, title: "Krul Tepes", category: "Cosplays", image: "/images/krul-tepes-03.png", note: "Terceiro registro da Meow como Krul Tepes.", credit: "Imagem enviada para a galeria." }
@@ -296,9 +296,9 @@ export default function App() {
 
   useEffect(() => {
     if (currentView !== "galeria") return;
-    const imageId = Number(pageParams.get("foto"));
+    const imageId = Number(new URLSearchParams(locationSearch).get("foto"));
     if (imageId) setSelected(gallery.find(item => item.id === imageId) || null);
-  }, [currentView]);
+  }, [currentView, locationSearch]);
 
   useEffect(() => {
     // Load public community data together, then refresh it periodically for visitors.
@@ -812,7 +812,7 @@ export default function App() {
             <div className="home-character-grid">
               {characterCards.map((character, index) => (
                 <a className={`home-character glass-panel home-character-${character.accent} reveal`} href={`?view=personagens&personagem=${character.slug}`} key={character.slug}>
-                  <span className="home-character-number">0{index + 1} / CHARACTER FILE</span>
+                  <span className="home-character-number">{String(index + 1).padStart(2, "0")} / CHARACTER FILE</span>
                   <img className="home-character-image" src={character.image} alt="" loading="lazy" decoding="async" />
                   <strong>{character.name}</strong>
                   <small>{character.anime}</small>
@@ -899,7 +899,7 @@ export default function App() {
                 {characterCards.filter(character => characterFilter === "Todos" || character.anime === characterFilter).map((character, index) => (
                   <a className="character-archive-card reveal" key={character.slug} href={`?view=personagens&personagem=${character.slug}`}>
                     <img src={character.image} alt={`Cosplay de ${character.name}`} loading="lazy" decoding="async" />
-                    <span className="character-card-top"><span>CHARACTER / 00{index + 1}</span><Star size={16} /></span>
+                    <span className="character-card-top"><span>CHARACTER / {String(index + 1).padStart(3, "0")}</span><Star size={16} /></span>
                     <span className="character-card-copy"><strong>{character.name}</strong><small>{character.anime}</small><span>{character.role}</span></span>
                   </a>
                 ))}
@@ -1195,7 +1195,7 @@ export default function App() {
 
         {currentView === "creditos" && <section className="section-shell credits-section" id="creditos">
           <div className="section-heading reveal">
-            <div><span className="eyebrow">07 / CREDITOS</span><h2>Quem faz<br /><em>o universo.</em></h2></div>
+            <div><span className="eyebrow">08 / CRÉDITOS</span><h2>Quem faz<br /><em>o universo.</em></h2></div>
             <p>Um espaço para reconhecer pessoas, referências e colaboradores do projeto.</p>
           </div>
           <div className="credits-grid">
@@ -1207,7 +1207,7 @@ export default function App() {
       </main>
 
       {/* Footer links remain visible on every page. */}
-      <footer id="creditos">
+      <footer id="rodape">
         <div className="section-shell footer-main">
           <a className="brand footer-brand" href="?view=inicio"><span className="brand-mark">✦</span><span>MEOW<span className="brand-accent">.UNIVERSE</span></span></a>
           <p>Um universo de fã dedicado a Meow.</p>
