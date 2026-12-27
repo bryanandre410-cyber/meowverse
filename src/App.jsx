@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Menu, X, Sparkles, ArrowUpRight, Heart, Trash2,
-  Image as ImageIcon, Star, Users, Trophy, LoaderCircle, CheckCircle2, Send, Copy, Check
+  Image as ImageIcon, Star, Users, Trophy, LoaderCircle, CheckCircle2, Send
 } from "lucide-react";
 
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const YUROI_TIKTOK_URL = "https://www.tiktok.com/@yuroi_yrn21";
 const PAYMENT_URL = "https://nubank.com.br/cobrar/9fr5u/6b3073fb-afc1-4b94-8868-98888e89d094";
-const PIX_KEY = "41995247590";
 const donationPresets = [10, 25, 50, 100];
 const characterCards = [
   { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1, images: ["/images/krul-tepes.webp", "/images/krul-tepes-02.png", "/images/krul-tepes-03.png"] },
@@ -213,7 +212,6 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [donationAmount, setDonationAmount] = useState("");
   const [donationMessage, setDonationMessage] = useState("");
-  const [pixCopied, setPixCopied] = useState(false);
   const [locationSearch, setLocationSearch] = useState(window.location.search);
   const pageParams = new URLSearchParams(locationSearch);
   const currentView = pageParams.get("view") || "inicio";
@@ -430,45 +428,16 @@ export default function App() {
     if (socialDescription) socialDescription.content = descriptionContent;
   }, [currentView, selectedCharacter]);
 
-  const copyPixKey = async customMessage => {
-    try {
-      await navigator.clipboard.writeText(PIX_KEY);
-    } catch {
-      const input = document.createElement("textarea");
-      input.value = PIX_KEY;
-      input.style.position = "fixed";
-      input.style.opacity = "0";
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand("copy");
-      document.body.removeChild(input);
-    }
-    setPixCopied(true);
-    setDonationMessage(customMessage || `Chave Pix ${PIX_KEY} copiada!`);
-    window.setTimeout(() => setPixCopied(false), 2500);
-  };
-
-  // Redirect directly to the configured Nubank donation link (or fall back to copying the Pix key).
+  // Redirect directly to the configured Nubank donation link.
   const handleDonation = event => {
     event.preventDefault();
     const amount = Number(donationAmount.replace(",", "."));
-
-    if (PAYMENT_URL) {
-      setDonationMessage(
-        Number.isFinite(amount) && amount > 0
-          ? `Abrindo link do Nubank para doação de ${formatCurrency(amount)}...`
-          : "Abrindo link de doação no Nubank..."
-      );
-      window.location.href = PAYMENT_URL;
-      return;
-    }
-
-    if (Number.isFinite(amount) && amount > 0) {
-      copyPixKey(`Chave Pix copiada! Faça a transferência de ${formatCurrency(amount)} pelo app do seu banco.`);
-      return;
-    }
-
-    copyPixKey(`Chave Pix ${PIX_KEY} copiada! Escolha qualquer valor no app do seu banco.`);
+    setDonationMessage(
+      Number.isFinite(amount) && amount > 0
+        ? `Abrindo link do Nubank para doação de ${formatCurrency(amount)}...`
+        : "Abrindo link de doação no Nubank..."
+    );
+    window.location.href = PAYMENT_URL;
   };
 
   const formatCurrency = value => new Intl.NumberFormat("pt-BR", {
@@ -1196,25 +1165,11 @@ export default function App() {
                   aria-describedby="donation-message"
                 /></div>
               </label>
-              <div className="pix-box" aria-label="Chave Pix para doação">
-                <div className="pix-box-info">
-                  <span>CHAVE PIX</span>
-                  <strong>{PIX_KEY}</strong>
-                </div>
-                <button
-                  type="button"
-                  className="pix-copy-button"
-                  onClick={() => copyPixKey()}
-                  aria-label="Copiar chave Pix"
-                >
-                  {pixCopied ? <><Check size={14} /> Copiado</> : <><Copy size={14} /> Copiar</>}
-                </button>
-              </div>
               <button className="button button-primary donation-submit" type="submit">
-                {PAYMENT_URL ? <>Enviar doação <ArrowUpRight size={17} /></> : <>{pixCopied ? "Chave Pix copiada!" : "Copiar chave Pix"} {pixCopied ? <Check size={17} /> : <Copy size={17} />}</>}
+                Enviar doação <ArrowUpRight size={17} />
               </button>
               <p className="donation-message" id="donation-message" role="status">{donationMessage}</p>
-              <small>Pagamento via Nubank ou Pix · Você pode doar qualquer valor</small>
+              <small>Pagamento via Nubank · Você pode doar qualquer valor</small>
             </form>
           </div>
         </section>}
