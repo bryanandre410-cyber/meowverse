@@ -143,7 +143,9 @@ const api = async (path, options = {}) => {
   const response = await fetch(path, options);
   if (!response.ok) {
     const body = await response.json().catch(() => ({ error: "Erro inesperado." }));
-    throw new Error(body.error || "Erro inesperado.");
+    const error = new Error(body.error || "Erro inesperado.");
+    error.status = response.status;
+    throw error;
   }
   return response.status === 204 ? null : response.json();
 };
@@ -348,8 +350,10 @@ export default function App() {
       setAdminVideos(nextVideos);
     }).catch(error => {
       setAdminStatus(error.message);
-      setAdminToken("");
-      localStorage.removeItem("meow-admin-token");
+      if (error.status === 401) {
+        setAdminToken("");
+        localStorage.removeItem("meow-admin-token");
+      }
     });
   }, [adminToken, currentView]);
 
