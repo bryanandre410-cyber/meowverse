@@ -8,7 +8,6 @@ import {
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
 const YUROI_TIKTOK_URL = "https://www.tiktok.com/@yuroi_yrn21";
 const PAYMENT_URL = "https://nubank.com.br/cobrar/9fr5u/6b3073fb-afc1-4b94-8868-98888e89d094";
-const donationPresets = [10, 25, 50, 100];
 const characterCards = [
   { slug: "krul-tepes", name: "Krul Tepes", source: "Owari no Seraph", anime: "Owari no Seraph", role: "Rainha dos vampiros", accent: "pink", image: "/images/krul-tepes.webp", galleryId: 1, images: ["/images/krul-tepes.webp", "/images/krul-tepes-02.png", "/images/krul-tepes-03.png"] },
   { slug: "reze", name: "Reze", source: "Chainsaw Man", anime: "Chainsaw Man", role: "Cosplay natalino", accent: "teal", image: "/images/reze-natalina-01.jpg", galleryId: 2 },
@@ -1118,7 +1117,7 @@ export default function App() {
           )}
         </section>}
 
-        {/* Donation form accepts a suggested amount or any positive custom amount. */}
+        {/* Donation form accepts any custom amount and opens the Nubank payment link. */}
         {currentView === "doar" && <section className="donation-section" id="doar">
           <div className="section-shell donation-grid">
             <div className="donation-copy">
@@ -1133,24 +1132,9 @@ export default function App() {
                 <span>FAÇA SUA DOAÇÃO</span>
                 <Sparkles size={18} />
               </div>
-              <p>Escolha um valor ou digite qualquer quantia.</p>
-              <div className="donation-presets" aria-label="Valores sugeridos">
-                {donationPresets.map(value => (
-                  <button
-                    type="button"
-                    key={value}
-                    className={Number(donationAmount) === value ? "preset active" : "preset"}
-                    onClick={() => {
-                      setDonationAmount(String(value));
-                      setDonationMessage("");
-                    }}
-                  >
-                    R$ {value}
-                  </button>
-                ))}
-              </div>
+              <p>Digite qualquer quantia para apoiar.</p>
               <label className="amount-field" htmlFor="donation-amount">
-                <span>Outro valor</span>
+                <span>Valor</span>
                 <div><b>R$</b><input
                   id="donation-amount"
                   name="amount"
