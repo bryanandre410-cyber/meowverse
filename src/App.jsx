@@ -857,6 +857,44 @@ export default function App() {
               {"VERSE".split("").map((letter, index) => <span className="title-letter title-accent" key={`v-${index}`} style={{ "--letter": index + 4 }}>{letter}</span>)}
               <i>✦</i>
             </h1>
+            <nav className="mobile-hero-menu" aria-label="Menu Principal">
+              <div className="mobile-hero-menu-header">
+                <PixelCatIcon className="nav-cat-icon" />
+                <div className="nav-header-copy">
+                  <strong>Menu Principal</strong>
+                  <small>Explore o Meowverse</small>
+                </div>
+                <SparkleIcon className="nav-header-sparkle" />
+              </div>
+              <div className="mobile-hero-menu-grid">
+                {navItems.map(({ label, view, icon: Icon, filled }) => {
+                  const isActive = currentView === view;
+                  return (
+                    <a
+                      key={`hero-${view}`}
+                      className={isActive ? "mobile-hero-menu-item is-active" : "mobile-hero-menu-item"}
+                      href={`?view=${view}`}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <span className="mobile-hero-menu-icon">
+                        <Icon
+                          size={14}
+                          strokeWidth={2.1}
+                          fill={filled ? "currentColor" : "none"}
+                        />
+                      </span>
+                      <span className="mobile-hero-menu-label">{label}</span>
+                      <ChevronRight className="mobile-hero-menu-arrow" size={11} strokeWidth={2.4} />
+                    </a>
+                  );
+                })}
+              </div>
+              <a className="mobile-hero-menu-tiktok" href={TIKTOK_URL} target="_blank" rel="noreferrer">
+                <TikTokIcon className="mobile-hero-tiktok-icon" />
+                <span>TikTok</span>
+                <SquareArrowOutUpRight className="mobile-hero-tiktok-arrow" size={14} />
+              </a>
+            </nav>
             <p className="hero-description">
               Um cantinho da internet dedicado ao universo de cosplays,
               personagens e momentos compartilhados por <strong>Meow</strong>.
