@@ -1,8 +1,49 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Menu, X, Sparkles, ArrowUpRight, Heart, Trash2,
-  Image as ImageIcon, Star, Users, Trophy, LoaderCircle, CheckCircle2, Send
+  Image as ImageIcon, Star, Users, Trophy, LoaderCircle, CheckCircle2, Send,
+  Home, SquarePlay, Gift, Info, Settings, Shield, ChevronRight, SquareArrowOutUpRight
 } from "lucide-react";
+
+const navItems = [
+  { label: "Início", view: "inicio", icon: Home, filled: false },
+  { label: "Galeria", view: "galeria", icon: ImageIcon, filled: false },
+  { label: "Personagens", view: "personagens", icon: Users, filled: false },
+  { label: "Vídeos", view: "videos", icon: SquarePlay, filled: false },
+  { label: "Chat Fan", view: "comunidade", icon: Heart, filled: true },
+  { label: "Doar", view: "doar", icon: Gift, filled: false },
+  { label: "Sobre", view: "sobre", icon: Info, filled: false },
+  { label: "Créditos", view: "creditos", icon: Settings, filled: false },
+  { label: "Admin", view: "admin", icon: Shield, filled: true }
+];
+
+function PixelCatIcon({ className }) {
+  return (
+    <svg className={className} width="32" height="28" viewBox="0 0 16 14" fill="none" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M2 0h2v1h1v1h1v1h4V2h1V1h1V0h2v1h1v3h1v6h-1v1h-1v1h-2v1H4v-1H2v-1H1v-1H0V4h1V1h1V0z" fill="#170b2b" />
+      <path d="M2 0h2v1H2V0zm10 0h2v1h-2V0zM1 1h1v3H1V1zm3 0h1v1H4V1zm7 0h1v1h-1V1zm3 0h1v3h-1V1zM5 2h1v1H5V2zm5 0h1v1h-1V2zM6 3h4v1H6V3zM0 4h1v6H0V4zm15 0h1v6h-1V4zM1 10h1v1H1v-1zm13 0h1v1h-1v-1zM2 11h2v1H2v-1zm10 0h2v1h-2v-1zM4 12h8v1H4v-1z" fill="#d45cff" />
+      <path d="M4 6h2v2H4V6zm6 0h2v2h-2V6z" fill="#f29dff" />
+      <path d="M7 8h2v1H7V8zM5 9h2v1H5V9zm4 0h2v1H9V9z" fill="#b44cff" />
+      <path d="M2 7h1v1H2V7zm11 0h1v1h-1V7z" fill="#d45cff" opacity="0.7" />
+    </svg>
+  );
+}
+
+function SparkleIcon({ className }) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2c.4 5.2 4.8 9.6 10 10-5.2.4-9.6 4.8-10 10-.4-5.2-4.8-9.6-10-10 5.2-.4 9.6-4.8 10-10Z" />
+    </svg>
+  );
+}
+
+function TikTokIcon({ className }) {
+  return (
+    <svg className={className} width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.6 5.82c.96 1.1 2.29 1.82 3.8 1.98v3.11a7.4 7.4 0 0 1-3.81-1.08v5.29a5.88 5.88 0 1 1-5.88-5.88c.32 0 .63.03.93.08v3.19a2.72 2.72 0 1 0 1.83 2.58V2h3.13c0 .44.04.88.12 1.3.14.94.52 1.8 1.08 2.52Z" />
+    </svg>
+  );
+}
 
 // Links and fixed content shown across the site's pages.
 const TIKTOK_URL = "https://www.tiktok.com/@miumiu__cat";
@@ -205,6 +246,7 @@ function AdminFanartImage({ fanart, token }) {
 export default function App() {
   // Shared UI, navigation, and gallery state.
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef(null);
   const [filter, setFilter] = useState("Todos");
   const [selected, setSelected] = useState(null);
   const [characterFilter, setCharacterFilter] = useState("Todos");
@@ -280,6 +322,24 @@ export default function App() {
   );
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handlePointerDown = event => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = event => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const handlePopState = () => setLocationSearch(window.location.search);
@@ -726,21 +786,62 @@ export default function App() {
         {Array.from({ length: 16 }, (_, index) => <i key={index} style={{ "--i": index }} />)}
       </div>
       {/* Navigation and background effects are shared by every page. */}
-      <header className="site-header">
+      {menuOpen && <div className="nav-backdrop" onClick={closeMenu} aria-hidden="true" />}
+      <header ref={headerRef} className={menuOpen ? "site-header menu-is-open" : "site-header"}>
         <a className="brand" href="?view=inicio" onClick={closeMenu}>
           <span className="brand-mark">✦</span>
           <span>MEOW<span className="brand-accent">.UNIVERSE</span></span>
         </a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menu">
-          {menuOpen ? <X /> : <Menu />}
+        <button
+          className={menuOpen ? "menu-toggle is-open" : "menu-toggle"}
+          onClick={() => setMenuOpen(open => !open)}
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
+          aria-controls="site-nav"
+        >
+          {menuOpen ? <X size={21} strokeWidth={2.2} /> : <Menu size={21} strokeWidth={2.2} />}
         </button>
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Home", "inicio"], ["Galeria", "galeria"], ["Personagens", "personagens"], ["Vídeos", "videos"], ["Chat Fan", "comunidade"], ["Doar", "doar"], ["Sobre", "sobre"], ["Créditos", "creditos"], ["Admin", "admin"]].map(([label, view]) => (
-            <a key={view} href={`?view=${view}`} onClick={closeMenu} aria-current={currentView === view ? "page" : undefined}>{label}</a>
-          ))}
-          <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
-            TikTok <ArrowUpRight size={15} />
-          </a>
+        <nav id="site-nav" className={menuOpen ? "nav nav-open" : "nav"} aria-label="Navegação principal">
+          <div className="nav-header">
+            <PixelCatIcon className="nav-cat-icon" />
+            <div className="nav-header-copy">
+              <strong>Menu Principal</strong>
+              <small>Explore o Meowverse</small>
+            </div>
+            <SparkleIcon className="nav-header-sparkle" />
+          </div>
+          <div className="nav-links">
+            {navItems.map(({ label, view, icon: Icon, filled }) => {
+              const isActive = currentView === view;
+              return (
+                <a
+                  key={view}
+                  className={isActive ? "nav-item is-active" : "nav-item"}
+                  href={`?view=${view}`}
+                  onClick={closeMenu}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <span className="nav-item-icon">
+                    <Icon
+                      size={17}
+                      strokeWidth={2}
+                      fill={filled ? "currentColor" : "none"}
+                    />
+                  </span>
+                  <span className="nav-item-label">{label}</span>
+                  <ChevronRight className="nav-item-arrow" size={16} strokeWidth={2.2} />
+                </a>
+              );
+            })}
+          </div>
+          <div className="nav-footer">
+            <a className="nav-cta" href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={closeMenu}>
+              <TikTokIcon className="nav-tiktok-icon" />
+              <span className="nav-cta-label">TikTok</span>
+              <ArrowUpRight className="nav-cta-arrow-desktop" size={15} />
+              <SquareArrowOutUpRight className="nav-cta-arrow-mobile" size={15} />
+            </a>
+          </div>
         </nav>
       </header>
 
